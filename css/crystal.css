@@ -1,0 +1,708 @@
+/* iOS 26 Crystal Liquid Glass Skins (#53, #54, #55, #58, #56, #59),
+   3 Glass Clarity Levels (ultra / silky / reduced), GlassEffectContainer Docks,
+   and 7 Switchable UI Architectures (#33, #39, #41, #44, #45, #49, #52). */
+
+/* ================================================================ multi-ribbon crystal canvas */
+#crystal-bg {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--c-bg);
+}
+html[data-skin^=crystal-] #crystal-bg { display: block; }
+html[data-skin^=crystal-] body { background: transparent; }
+
+#crystal-bg .rb, #crystal-bg .ob {
+  position: absolute;
+  border-radius: 999px;
+  will-change: transform;
+}
+#crystal-bg .rb {
+  width: min(620px, 130vw);
+  height: 126px;
+  filter: blur(var(--rib-blur, 14px));
+  opacity: var(--rib-op, .92);
+}
+#crystal-bg .rb.r1 {
+  top: 68px;
+  inset-inline-end: -90px;
+  transform: rotate(-16deg);
+  background: var(--c-rib1);
+  animation: crFlowA 16s ease-in-out infinite alternate;
+}
+#crystal-bg .rb.r2 {
+  bottom: 130px;
+  inset-inline-start: -100px;
+  transform: rotate(20deg);
+  background: var(--c-rib2);
+  animation: crFlowB 18s ease-in-out infinite alternate;
+}
+#crystal-bg .ob {
+  width: 280px;
+  height: 280px;
+  filter: blur(30px);
+  opacity: var(--orb-op, .86);
+}
+#crystal-bg .ob.o1 { top: -54px; inset-inline-start: -40px; background: radial-gradient(circle, var(--c-o1), transparent 72%); animation: crOrbA 15s ease-in-out infinite alternate; }
+#crystal-bg .ob.o2 { top: 38%; inset-inline-end: -70px; background: radial-gradient(circle, var(--c-o2), transparent 72%); animation: crOrbB 17s ease-in-out infinite alternate; }
+#crystal-bg .ob.o3 { bottom: -60px; inset-inline-start: 18%; background: radial-gradient(circle, var(--c-o3), transparent 72%); animation: crOrbA 19s ease-in-out infinite alternate-reverse; }
+
+@keyframes crFlowA { 0% { transform: rotate(-16deg) translate3d(0, 0, 0) scale(1); } 100% { transform: rotate(-12deg) translate3d(-18px, 18px, 0) scale(1.06); } }
+@keyframes crFlowB { 0% { transform: rotate(20deg) translate3d(0, 0, 0) scale(1); } 100% { transform: rotate(16deg) translate3d(18px, -16px, 0) scale(1.07); } }
+@keyframes crOrbA { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(18px, 20px, 0) scale(1.08); } }
+@keyframes crOrbB { 0% { transform: translate3d(0, 0, 0) scale(1.02); } 100% { transform: translate3d(-18px, -18px, 0) scale(.95); } }
+
+@media (prefers-reduced-motion: reduce) {
+  #crystal-bg .rb, #crystal-bg .ob { animation: none !important; }
+}
+@media print {
+  #crystal-bg { display: none !important; }
+}
+
+/* ================================================================ shared crystal optics */
+html[data-skin^=crystal-] {
+  --c-blur: 14px;
+  --rib-blur: 14px;
+  --rib-op: .92;
+  --orb-op: .86;
+  --r-card: 26px;
+  --r-hero: 28px;
+  --r-tile: 22px;
+  --r-item: 16px;
+  --glass-bg: linear-gradient(142deg, var(--c-top) 0%, var(--c-mid) 50%, var(--c-bot) 100%);
+  --glass-shadow-full: inset 0 1.5px 0.6px var(--c-spec-hi), inset 1px 0 0.6px var(--c-spec-side), inset 0 -1px 1px var(--c-caustic), 0 14px 30px -10px var(--c-shadow);
+  --card-border: 1px solid var(--c-rim);
+  --shadow: var(--glass-shadow-full);
+  --nav-shadow: inset 0 1.5px 0.6px var(--c-spec-hi), inset 0 -1px 0.8px var(--c-caustic), 0 14px 32px -10px var(--c-shadow);
+  --hero: var(--glass-bg);
+  --hero-edge: var(--c-rim);
+  --strip-bg: var(--glass-bg);
+  --strip-bg-ltr: initial;
+  --nav: var(--glass-bg);
+}
+
+html[data-skin^=crystal-][data-clarity=silky] {
+  --c-blur: 24px;
+  --rib-blur: 24px;
+  --rib-op: .78;
+  --orb-op: .76;
+}
+
+html[data-skin^=crystal-][data-clarity=reduced][data-theme=light] {
+  --c-blur: 0px;
+  --rib-op: .14;
+  --orb-op: .12;
+  --c-top: rgba(255, 255, 255, .96);
+  --c-mid: rgba(248, 251, 255, .96);
+  --c-bot: rgba(242, 247, 255, .97);
+  --c-rim: rgba(15, 23, 42, .16);
+  --c-sheen: rgba(255, 255, 255, .06);
+  --c-spot: rgba(255, 255, 255, .06);
+  --c-sheet-a: rgba(255, 255, 255, .98);
+  --c-sheet-b: rgba(245, 248, 254, .98);
+  --hero-tint: rgba(15, 28, 56, .06);
+  --field: rgba(15, 28, 56, .06);
+}
+html[data-skin^=crystal-][data-clarity=reduced][data-theme=dark] {
+  --c-blur: 0px;
+  --rib-op: .16;
+  --orb-op: .14;
+  --c-top: rgba(18, 28, 50, .96);
+  --c-mid: rgba(14, 22, 42, .96);
+  --c-bot: rgba(10, 17, 34, .97);
+  --c-rim: rgba(255, 255, 255, .28);
+  --c-sheen: rgba(255, 255, 255, .05);
+  --c-spot: rgba(255, 255, 255, .05);
+  --c-sheet-a: rgba(14, 22, 42, .98);
+  --c-sheet-b: rgba(10, 16, 32, .98);
+  --hero-tint: rgba(255, 255, 255, .10);
+  --field: rgba(255, 255, 255, .10);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-skin^=crystal-] :is(.page .card, .hero, .loanstrip, .tile, .nav, .nav-capsule, .sheet, .dialog, .month-chip, .ring, .arch-pass, .arch-jar, .arch-bento-win) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html[data-skin^=crystal-] #crystal-bg .rb,
+  html[data-skin^=crystal-] #crystal-bg .ob { opacity: .16 !important; }
+}
+
+html[data-skin^=crystal-] .statusbar {
+  background: transparent;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+html[data-skin^=crystal-] :is(.page .card, .tile, .hero, .loanstrip, .month-chip, .page .item, .arch-glass) {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--c-blur)) saturate(215%) contrast(104%);
+  backdrop-filter: blur(var(--c-blur)) saturate(215%) contrast(104%);
+  border: 1px solid var(--c-rim);
+  box-shadow: var(--glass-shadow-full);
+}
+
+html[data-skin^=crystal-] :is(.page .card, .tile, .hero, .loanstrip, .arch-glass) {
+  position: relative;
+  overflow: hidden;
+}
+html[data-skin^=crystal-] :is(.page .card, .tile, .hero, .loanstrip, .arch-glass)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(126deg, var(--c-sheen) 0%, transparent 40%);
+  z-index: 0;
+}
+html[data-skin^=crystal-] :is(.page .card, .tile, .hero, .loanstrip, .arch-glass)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(160px circle at var(--mx, 28%) var(--my, 16%), var(--c-spot), transparent 68%);
+  opacity: .72;
+  z-index: 0;
+}
+html[data-skin^=crystal-] :is(.page .card, .tile, .hero, .loanstrip, .arch-glass) > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Nested rows & pills inside glass cards stay crisp without double blur */
+html[data-skin^=crystal-] .page .card .item {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-skin^=crystal-] .page .card .swipe.swiping .item { background: var(--card); }
+html[data-skin^=crystal-] .swipe .under { visibility: hidden; }
+html[data-skin^=crystal-] .swipe.swiping .under { visibility: visible; }
+html[data-skin^=crystal-] .ring {
+  border-color: var(--c-rim);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(200%);
+  backdrop-filter: blur(14px) saturate(200%);
+  box-shadow: inset 0 1px 0 var(--c-spec-hi), 0 6px 16px -6px var(--c-shadow);
+}
+html[data-skin^=crystal-] .bal-tile {
+  background: var(--hero-tint);
+  border: 1px solid var(--hero-line);
+}
+html[data-skin^=crystal-] .sheet,
+html[data-skin^=crystal-] .dialog {
+  background: linear-gradient(175deg, var(--c-sheet-a), var(--c-sheet-b));
+  -webkit-backdrop-filter: blur(22px) saturate(220%);
+  backdrop-filter: blur(22px) saturate(220%);
+  border: 1px solid var(--c-rim);
+  box-shadow: inset 0 1.6px 0.7px var(--c-spec-hi), 0 -14px 36px -10px var(--c-shadow);
+}
+html[data-skin^=crystal-] .sheet-foot { background: transparent; border-top-color: var(--div); }
+html[data-skin^=crystal-] .btn,
+html[data-skin^=crystal-] .fab {
+  background: linear-gradient(135deg, var(--fab-top), var(--fab-bottom));
+  border: 1px solid rgba(255, 255, 255, .52);
+  box-shadow: inset 0 1.6px 0.8px rgba(255, 255, 255, .64), inset 0 -1px 0.8px rgba(0, 0, 0, .14), 0 10px 24px -6px var(--c-acc-glow);
+}
+html[data-skin^=crystal-] .seg {
+  background: var(--hero-tint);
+  border: 1px solid var(--hero-line);
+}
+html[data-skin^=crystal-] .seg button.on {
+  background: linear-gradient(135deg, var(--fab-top), var(--fab-bottom));
+  color: var(--fab-icon);
+  box-shadow: inset 0 1px 0.6px rgba(255, 255, 255, .55), 0 4px 12px -4px var(--c-acc-glow);
+}
+
+/* ================================================================ 6 Crystal Liquid Glass Skins */
+
+/* #53 · crystal-ios26-pure (Daylight Optical Sky & Ice Prism) */
+html[data-skin=crystal-ios26-pure] {
+  --bg: #E6F3FF; --card: #FFFFFF;
+  --c-bg: linear-gradient(158deg, #E6F3FF 0%, #DBEAFE 48%, #EFF6FF 100%);
+  --c-rib1: linear-gradient(90deg, rgba(14, 165, 233, .66), rgba(56, 189, 248, .50), rgba(129, 140, 248, .60));
+  --c-rib2: linear-gradient(90deg, rgba(45, 212, 191, .56), rgba(59, 130, 246, .54), rgba(255, 255, 255, .62));
+  --c-o1: rgba(56, 189, 248, .58); --c-o2: rgba(99, 102, 241, .46); --c-o3: rgba(34, 211, 238, .52);
+  --c-top: rgba(255, 255, 255, .58); --c-mid: rgba(255, 255, 255, .30); --c-bot: rgba(255, 255, 255, .44);
+  --c-rim: rgba(255, 255, 255, .90); --c-spec-hi: rgba(255, 255, 255, .98); --c-spec-side: rgba(255, 255, 255, .74);
+  --c-caustic: rgba(14, 165, 233, .22); --c-shadow: rgba(15, 42, 88, .14); --c-sheen: rgba(255, 255, 255, .46); --c-spot: rgba(255, 255, 255, .72);
+  --c-sheet-a: rgba(255, 255, 255, .84); --c-sheet-b: rgba(240, 247, 255, .78);
+  --c-acc-glow: rgba(14, 165, 233, .45);
+  --text: #071426; --text2: #2B4260; --muted: #4A6280; --hero-ink: #071426; --hero-muted: #385170;
+  --hero-line: rgba(255, 255, 255, .82); --hero-tint: rgba(255, 255, 255, .48);
+  --strip-ink: #071426; --strip-muted: #385170; --strip-line: rgba(255, 255, 255, .82); --strip-tint: rgba(255, 255, 255, .48);
+  --field: rgba(255, 255, 255, .56); --track: rgba(15, 38, 76, .09); --div: rgba(15, 38, 76, .09); --hair: rgba(15, 38, 76, .16);
+  --accent: #0284C7; --accent-top: #0EA5E9; --on-accent: #FFFFFF;
+  --nav-active: #0369A1; --fab-top: #0284C7; --fab-bottom: #2563EB; --fab-icon: #FFFFFF;
+  --pos: #047857; --neg: #BE123C; --gold: #B45309;
+  --pos-bg: rgba(16, 185, 129, .16); --neg-bg: rgba(244, 63, 94, .14); --gold-bg: rgba(245, 158, 11, .16);
+  --pill-bg: linear-gradient(90deg, #0284C7, #38BDF8); --pill-fill-on: linear-gradient(90deg, #0284C7, #38BDF8); --pill-track-on: rgba(15, 38, 76, .10);
+  --scrim: rgba(15, 32, 64, .34);
+  --cat1: #0284C7; --cat2: #0EA5E9; --cat3: #38BDF8; --cat4: #6366F1; --cat5: #94A3B8;
+}
+
+/* #54 · crystal-diamond-daylight (Diamond Cut Silver & Royal Sapphire) */
+html[data-skin=crystal-diamond-daylight] {
+  --bg: #EEF3FC; --card: #FFFFFF;
+  --c-bg: linear-gradient(160deg, #F1F5FB 0%, #E2EAF7 50%, #EDF2FC 100%);
+  --c-rib1: linear-gradient(90deg, rgba(37, 99, 235, .60), rgba(147, 197, 253, .56), rgba(99, 102, 241, .56));
+  --c-rib2: linear-gradient(90deg, rgba(191, 219, 254, .70), rgba(59, 130, 246, .46), rgba(165, 180, 252, .52));
+  --c-o1: rgba(59, 130, 246, .50); --c-o2: rgba(148, 163, 184, .54); --c-o3: rgba(99, 102, 241, .46);
+  --c-top: rgba(255, 255, 255, .62); --c-mid: rgba(255, 255, 255, .32); --c-bot: rgba(255, 255, 255, .48);
+  --c-rim: rgba(255, 255, 255, .94); --c-spec-hi: #FFFFFF; --c-spec-side: rgba(255, 255, 255, .82);
+  --c-caustic: rgba(37, 99, 235, .20); --c-shadow: rgba(15, 28, 60, .14); --c-sheen: rgba(255, 255, 255, .52); --c-spot: rgba(255, 255, 255, .78);
+  --c-sheet-a: rgba(255, 255, 255, .86); --c-sheet-b: rgba(244, 247, 254, .80);
+  --c-acc-glow: rgba(37, 99, 235, .42);
+  --text: #091428; --text2: #2F4463; --muted: #506480; --hero-ink: #091428; --hero-muted: #3A5070;
+  --hero-line: rgba(255, 255, 255, .86); --hero-tint: rgba(255, 255, 255, .54);
+  --strip-ink: #091428; --strip-muted: #3A5070; --strip-line: rgba(255, 255, 255, .86); --strip-tint: rgba(255, 255, 255, .54);
+  --field: rgba(255, 255, 255, .60); --track: rgba(15, 28, 60, .09); --div: rgba(15, 28, 60, .09); --hair: rgba(15, 28, 60, .16);
+  --accent: #1D4ED8; --accent-top: #3B82F6; --on-accent: #FFFFFF;
+  --nav-active: #1D4ED8; --fab-top: #1D4ED8; --fab-bottom: #4F46E5; --fab-icon: #FFFFFF;
+  --pos: #047857; --neg: #BE123C; --gold: #B45309;
+  --pos-bg: rgba(16, 185, 129, .16); --neg-bg: rgba(244, 63, 94, .14); --gold-bg: rgba(245, 158, 11, .16);
+  --pill-bg: linear-gradient(90deg, #1D4ED8, #60A5FA); --pill-fill-on: linear-gradient(90deg, #1D4ED8, #60A5FA); --pill-track-on: rgba(15, 28, 60, .10);
+  --scrim: rgba(15, 28, 60, .34);
+  --cat1: #1D4ED8; --cat2: #3B82F6; --cat3: #60A5FA; --cat4: #6366F1; --cat5: #94A3B8;
+}
+
+/* #55 · crystal-emerald-lagoon (Crystal Mint, Aqua & Emerald Refraction) */
+html[data-skin=crystal-emerald-lagoon] {
+  --bg: #E4FBF5; --card: #FFFFFF;
+  --c-bg: linear-gradient(160deg, #E4FBF5 0%, #DCF4F8 50%, #ECFDF8 100%);
+  --c-rib1: linear-gradient(90deg, rgba(16, 185, 129, .62), rgba(45, 212, 191, .56), rgba(14, 165, 233, .54));
+  --c-rib2: linear-gradient(90deg, rgba(52, 211, 153, .54), rgba(6, 182, 212, .50), rgba(167, 243, 208, .64));
+  --c-o1: rgba(16, 185, 129, .54); --c-o2: rgba(6, 182, 212, .50); --c-o3: rgba(52, 211, 153, .48);
+  --c-top: rgba(255, 255, 255, .58); --c-mid: rgba(255, 255, 255, .28); --c-bot: rgba(255, 255, 255, .42);
+  --c-rim: rgba(255, 255, 255, .90); --c-spec-hi: rgba(255, 255, 255, .98); --c-spec-side: rgba(255, 255, 255, .74);
+  --c-caustic: rgba(16, 185, 129, .24); --c-shadow: rgba(8, 56, 48, .14); --c-sheen: rgba(255, 255, 255, .46); --c-spot: rgba(255, 255, 255, .74);
+  --c-sheet-a: rgba(255, 255, 255, .85); --c-sheet-b: rgba(238, 252, 248, .78);
+  --c-acc-glow: rgba(16, 185, 129, .44);
+  --text: #06201B; --text2: #224B42; --muted: #3F6B61; --hero-ink: #06201B; --hero-muted: #29564C;
+  --hero-line: rgba(255, 255, 255, .82); --hero-tint: rgba(255, 255, 255, .50);
+  --strip-ink: #06201B; --strip-muted: #29564C; --strip-line: rgba(255, 255, 255, .82); --strip-tint: rgba(255, 255, 255, .50);
+  --field: rgba(255, 255, 255, .56); --track: rgba(6, 56, 44, .10); --div: rgba(6, 56, 44, .09); --hair: rgba(6, 56, 44, .16);
+  --accent: #059669; --accent-top: #10B981; --on-accent: #FFFFFF;
+  --nav-active: #047857; --fab-top: #059669; --fab-bottom: #0D9488; --fab-icon: #FFFFFF;
+  --pos: #047857; --neg: #BE123C; --gold: #B45309;
+  --pos-bg: rgba(16, 185, 129, .18); --neg-bg: rgba(244, 63, 94, .14); --gold-bg: rgba(245, 158, 11, .16);
+  --pill-bg: linear-gradient(90deg, #059669, #2DD4BF); --pill-fill-on: linear-gradient(90deg, #059669, #2DD4BF); --pill-track-on: rgba(6, 56, 44, .10);
+  --scrim: rgba(6, 38, 30, .34);
+  --cat1: #059669; --cat2: #0D9488; --cat3: #0284C7; --cat4: #10B981; --cat5: #64748B;
+}
+
+/* #58 · crystal-aurora-prism (Dichroic Iridescent Prism Glass) */
+html[data-skin=crystal-aurora-prism] {
+  --bg: #EEF3FF; --card: #FFFFFF;
+  --c-bg: linear-gradient(158deg, #EEF3FF 0%, #F5EBFF 48%, #E9F9FF 100%);
+  --c-rib1: linear-gradient(90deg, rgba(56, 189, 248, .60), rgba(167, 139, 250, .60), rgba(244, 114, 182, .58));
+  --c-rib2: linear-gradient(90deg, rgba(52, 211, 153, .54), rgba(99, 102, 241, .54), rgba(56, 189, 248, .56));
+  --c-o1: rgba(167, 139, 250, .54); --c-o2: rgba(244, 114, 182, .48); --c-o3: rgba(45, 212, 191, .48);
+  --c-top: rgba(255, 255, 255, .56); --c-mid: rgba(255, 255, 255, .26); --c-bot: rgba(255, 255, 255, .42);
+  --c-rim: rgba(255, 255, 255, .92); --c-spec-hi: rgba(255, 255, 255, .98); --c-spec-side: rgba(56, 189, 248, .42);
+  --c-caustic: rgba(167, 139, 250, .34); --c-shadow: rgba(40, 22, 74, .14); --c-sheen: rgba(255, 255, 255, .48); --c-spot: rgba(255, 255, 255, .78);
+  --c-sheet-a: rgba(255, 255, 255, .86); --c-sheet-b: rgba(246, 242, 255, .80);
+  --c-acc-glow: rgba(139, 92, 246, .44);
+  --glass-shadow-full: inset 0 1.6px 0.6px rgba(255, 255, 255, .96), inset 1.5px 0 1px rgba(56, 189, 248, .42), inset -1.5px 0 1px rgba(244, 114, 182, .42), inset 0 -1.3px 1px rgba(167, 139, 250, .42), 0 14px 30px -10px var(--c-shadow);
+  --text: #120F26; --text2: #3F3760; --muted: #5C547D; --hero-ink: #120F26; --hero-muted: #433B66;
+  --hero-line: rgba(255, 255, 255, .84); --hero-tint: rgba(255, 255, 255, .50);
+  --strip-ink: #120F26; --strip-muted: #433B66; --strip-line: rgba(255, 255, 255, .84); --strip-tint: rgba(255, 255, 255, .50);
+  --field: rgba(255, 255, 255, .56); --track: rgba(40, 22, 74, .10); --div: rgba(40, 22, 74, .09); --hair: rgba(40, 22, 74, .16);
+  --accent: #6366F1; --accent-top: #818CF8; --on-accent: #FFFFFF;
+  --nav-active: #4F46E5; --fab-top: #6366F1; --fab-bottom: #DB2777; --fab-icon: #FFFFFF;
+  --pos: #047857; --neg: #BE123C; --gold: #B45309;
+  --pos-bg: rgba(16, 185, 129, .16); --neg-bg: rgba(244, 63, 94, .15); --gold-bg: rgba(245, 158, 11, .16);
+  --pill-bg: linear-gradient(90deg, #6366F1, #EC4899); --pill-fill-on: linear-gradient(90deg, #6366F1, #EC4899); --pill-track-on: rgba(40, 22, 74, .10);
+  --scrim: rgba(22, 14, 48, .36);
+  --cat1: #6366F1; --cat2: #EC4899; --cat3: #06B6D4; --cat4: #10B981; --cat5: #64748B;
+}
+
+/* #56 · crystal-sapphire-depth (Deep Sapphire & Electric Cyan Night Crystal) */
+html[data-skin=crystal-sapphire-depth] {
+  --bg: #050E22; --card: #0E1B36;
+  --c-bg: linear-gradient(162deg, #040B1D 0%, #081938 52%, #050F26 100%);
+  --c-rib1: linear-gradient(90deg, rgba(14, 165, 233, .76), rgba(59, 130, 246, .70), rgba(129, 140, 248, .66));
+  --c-rib2: linear-gradient(90deg, rgba(34, 211, 238, .66), rgba(37, 99, 235, .66), rgba(56, 189, 248, .60));
+  --c-o1: rgba(56, 189, 248, .64); --c-o2: rgba(99, 102, 241, .58); --c-o3: rgba(14, 165, 233, .54);
+  --c-top: rgba(255, 255, 255, .20); --c-mid: rgba(255, 255, 255, .08); --c-bot: rgba(255, 255, 255, .14);
+  --c-rim: rgba(255, 255, 255, .34); --c-spec-hi: rgba(255, 255, 255, .66); --c-spec-side: rgba(186, 230, 253, .36);
+  --c-caustic: rgba(56, 189, 248, .28); --c-shadow: rgba(0, 4, 16, .52); --c-sheen: rgba(255, 255, 255, .20); --c-spot: rgba(255, 255, 255, .32);
+  --c-sheet-a: rgba(12, 26, 56, .84); --c-sheet-b: rgba(7, 16, 38, .90);
+  --c-acc-glow: rgba(56, 189, 248, .54);
+  --text: #FFFFFF; --text2: #D2E2F8; --muted: #9CB4D4; --hero-ink: #FFFFFF; --hero-muted: #C7DBF5;
+  --hero-line: rgba(255, 255, 255, .24); --hero-tint: rgba(255, 255, 255, .12);
+  --strip-ink: #FFFFFF; --strip-muted: #C7DBF5; --strip-line: rgba(255, 255, 255, .24); --strip-tint: rgba(255, 255, 255, .12);
+  --field: rgba(255, 255, 255, .11); --track: rgba(255, 255, 255, .14); --div: rgba(255, 255, 255, .12); --hair: rgba(255, 255, 255, .22);
+  --accent: #38BDF8; --accent-top: #7DD3FC; --on-accent: #041024;
+  --nav-active: #7DD3FC; --fab-top: #0EA5E9; --fab-bottom: #2563EB; --fab-icon: #FFFFFF;
+  --pos: #34D399; --neg: #FB7185; --gold: #FBBF24;
+  --pos-bg: rgba(52, 211, 153, .18); --neg-bg: rgba(251, 113, 133, .18); --gold-bg: rgba(251, 191, 36, .18);
+  --pill-bg: linear-gradient(90deg, #0EA5E9, #38BDF8); --pill-fill-on: linear-gradient(90deg, #38BDF8, #7DD3FC); --pill-track-on: rgba(0, 0, 0, .30);
+  --scrim: rgba(2, 8, 22, .62);
+  --cat1: #38BDF8; --cat2: #60A5FA; --cat3: #818CF8; --cat4: #34D399; --cat5: #CBD5E1;
+}
+
+/* #59 · crystal-arctic-ice (Glacial Ultra-Clear Optical Ice) */
+html[data-skin=crystal-arctic-ice] {
+  --bg: #EBF7FF; --card: #FFFFFF;
+  --c-bg: linear-gradient(162deg, #EBF7FF 0%, #DCEEFF 52%, #F0F9FF 100%);
+  --c-rib1: linear-gradient(90deg, rgba(2, 132, 199, .58), rgba(56, 189, 248, .54), rgba(125, 211, 252, .66));
+  --c-rib2: linear-gradient(90deg, rgba(14, 165, 233, .52), rgba(96, 165, 250, .50), rgba(186, 230, 253, .70));
+  --c-o1: rgba(14, 165, 233, .52); --c-o2: rgba(59, 130, 246, .44); --c-o3: rgba(56, 189, 248, .52);
+  --c-top: rgba(255, 255, 255, .48); --c-mid: rgba(255, 255, 255, .20); --c-bot: rgba(255, 255, 255, .36);
+  --c-rim: rgba(255, 255, 255, .94); --c-spec-hi: #FFFFFF; --c-spec-side: rgba(255, 255, 255, .84);
+  --c-caustic: rgba(2, 132, 199, .22); --c-shadow: rgba(12, 48, 88, .14); --c-sheen: rgba(255, 255, 255, .54); --c-spot: rgba(255, 255, 255, .84);
+  --c-sheet-a: rgba(255, 255, 255, .82); --c-sheet-b: rgba(235, 246, 255, .76);
+  --c-acc-glow: rgba(2, 132, 199, .44);
+  --text: #061529; --text2: #244061; --muted: #426183; --hero-ink: #061529; --hero-muted: #2B4B6F;
+  --hero-line: rgba(255, 255, 255, .86); --hero-tint: rgba(255, 255, 255, .46);
+  --strip-ink: #061529; --strip-muted: #2B4B6F; --strip-line: rgba(255, 255, 255, .86); --strip-tint: rgba(255, 255, 255, .46);
+  --field: rgba(255, 255, 255, .54); --track: rgba(12, 48, 88, .10); --div: rgba(12, 48, 88, .09); --hair: rgba(12, 48, 88, .16);
+  --accent: #0284C7; --accent-top: #0EA5E9; --on-accent: #FFFFFF;
+  --nav-active: #0369A1; --fab-top: #0284C7; --fab-bottom: #0EA5E9; --fab-icon: #FFFFFF;
+  --pos: #047857; --neg: #BE123C; --gold: #B45309;
+  --pos-bg: rgba(16, 185, 129, .16); --neg-bg: rgba(244, 63, 94, .14); --gold-bg: rgba(245, 158, 11, .16);
+  --pill-bg: linear-gradient(90deg, #0284C7, #38BDF8); --pill-fill-on: linear-gradient(90deg, #0284C7, #38BDF8); --pill-track-on: rgba(12, 48, 88, .10);
+  --scrim: rgba(10, 32, 60, .32);
+  --cat1: #0284C7; --cat2: #2563EB; --cat3: #0891B2; --cat4: #6366F1; --cat5: #64748B;
+}
+
+/* ================================================================ iOS 26 GlassEffectContainer Navigation */
+html[data-skin^=crystal-] .nav {
+  left: 12px; right: 12px; bottom: calc(10px + var(--safe-bottom));
+  max-width: calc(var(--max-width) - 24px);
+  border-radius: 34px; padding: 0 8px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--c-blur)) saturate(220%) contrast(104%);
+  backdrop-filter: blur(var(--c-blur)) saturate(220%) contrast(104%);
+  border: 1px solid var(--c-rim);
+}
+html[data-skin^=crystal-] .nav .it.on {
+  background: var(--hero-tint);
+  border-radius: 22px;
+  padding: 5px 4px;
+}
+html[data-skin^=crystal-] .nav .it.on .ln { display: none; }
+
+/* Split iOS 26 dock (#53): 4-tab crystal capsule + detached circular prominent + orb */
+.nav.nav-split {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nav.nav-split .nav-capsule {
+  flex: 1;
+  min-width: 0;
+  height: 62px;
+  border-radius: 999px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--nav);
+  border: 1px solid var(--c-rim, var(--hair));
+  box-shadow: var(--nav-shadow);
+}
+html[data-skin^=crystal-] .nav.nav-split .nav-capsule {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--c-blur)) saturate(220%);
+  backdrop-filter: blur(var(--c-blur)) saturate(220%);
+}
+.nav.nav-split .nav-orb-fab {
+  position: static;
+  transform: none;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+}
+
+/* Integrated 5-slot capsule dock (#55, #58) */
+.nav.nav-integrated .in { height: 64px; gap: 2px; }
+.nav.nav-integrated .nav-mid-fab {
+  position: static;
+  transform: none;
+  width: 50px;
+  height: 46px;
+  border-radius: 23px;
+  flex-shrink: 0;
+}
+
+/* ================================================================ Crystal Home Enhancements (#53-#59) */
+.cr-stepper {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px;
+  border-radius: 999px; background: var(--hero-tint); border: 1px solid var(--c-rim, var(--hair));
+  font-size: 12px; font-weight: 700;
+}
+.cr-stepper button { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.cr-safe-pill {
+  font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  background: var(--pos-bg); color: var(--pos); border: 1px solid var(--hero-line);
+}
+.cr-mini-seg {
+  display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px;
+  background: var(--hero-tint); border: 1px solid var(--hero-line);
+}
+.cr-mini-seg button {
+  padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--hero-muted);
+}
+.cr-mini-seg button.on {
+  background: linear-gradient(135deg, var(--fab-top), var(--fab-bottom)); color: var(--fab-icon);
+}
+.cr-quick-row { display: flex; gap: 8px; margin-top: 2px; }
+.cr-quick-btn {
+  flex: 1; height: 38px; border-radius: 19px; font-size: 12.5px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  background: var(--hero-tint); border: 1px solid var(--hero-line); color: var(--hero-ink);
+}
+.cr-quick-btn.prominent {
+  background: linear-gradient(135deg, var(--fab-top), var(--fab-bottom)); color: var(--fab-icon);
+  border-color: rgba(255, 255, 255, .48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 8px 18px -6px var(--c-acc-glow, rgba(0, 0, 0, .24));
+}
+
+/* Vertical Wet-Crystal Tubes (#53, #56) */
+.cr-tubes { display: flex; align-items: flex-end; gap: 8px; padding-top: 4px; }
+.cr-tube { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+.cr-tube .tr {
+  width: 30px; height: 96px; border-radius: 999px; padding: 3px;
+  background: var(--hero-tint); border: 1px solid var(--hero-line);
+  display: flex; align-items: flex-end; overflow: hidden;
+}
+.cr-tube .fl {
+  position: relative; width: 100%; border-radius: 999px;
+  animation: growy .85s cubic-bezier(.16, .84, .34, 1) both;
+}
+.cr-tube .fl::before, .arch-jar-liq::before {
+  content: ''; position: absolute; top: 0; left: 2px; right: 2px; height: 2.5px; border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .25), rgba(255, 255, 255, .96), rgba(255, 255, 255, .25));
+}
+.cr-tube .nm { font-size: 10.5px; color: var(--text2); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Horizontal Capillary Category Bars (#55, #58) */
+.cr-hbars { display: flex; flex-direction: column; gap: 9px; margin-top: 6px; }
+.cr-hbar { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.cr-hbar .nm { width: 78px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.cr-hbar .tr {
+  flex: 1; height: 10px; border-radius: 999px; padding: 1.5px;
+  background: var(--hero-tint); border: 1px solid var(--hero-line); overflow: hidden;
+}
+.cr-hbar .fl { height: 100%; border-radius: 999px; animation: fillx .8s cubic-bezier(.16, .84, .34, 1) both; }
+.cr-hbar .pc { width: 34px; text-align: end; font-size: 11px; font-weight: 700; color: var(--text2); }
+
+/* Twin Summary Tiles (#54, #59) */
+.cr-twin { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cr-twin-card {
+  padding: 13px 14px; border-radius: 22px; display: flex; flex-direction: column; gap: 6px; text-align: start;
+}
+.cr-twin-bar { height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.cr-twin-bar i { display: block; height: 100%; border-radius: 999px; }
+
+/* ================================================================ Settings & Quick Switcher Pickers */
+.arch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.arch-opt {
+  display: flex; flex-direction: column; gap: 6px; padding: 11px; border-radius: 18px;
+  border: 1.5px solid var(--div); background: var(--field); text-align: start; transition: border-color .16s;
+}
+.arch-opt.on { border-color: var(--accent); background: var(--hero-tint); }
+.arch-opt .head { display: flex; align-items: center; gap: 6px; }
+.arch-opt .code {
+  font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+  background: var(--track); color: var(--text2); direction: ltr;
+}
+.arch-opt.on .code { background: var(--accent); color: var(--on-accent); }
+.arch-opt .t { font-size: 12.5px; font-weight: 700; line-height: 1.3; }
+.arch-opt .s { font-size: 10.5px; color: var(--muted); line-height: 1.45; }
+.skin .code {
+  position: absolute; top: 6px; inset-inline-end: 6px; font-size: 9.5px; font-weight: 800;
+  padding: 1px 6px; border-radius: 999px; background: rgba(15, 23, 42, .62); color: #FFFFFF; direction: ltr;
+}
+
+/* ================================================================ 7 Switchable UI Architectures */
+
+/* Shared architecture header */
+.arch-bar { display: flex; align-items: center; gap: 8px; }
+.arch-bar .grow { min-width: 0; }
+.arch-title { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.arch-sub { font-size: 11.5px; color: var(--muted); }
+
+/* #33 · Apple Wallet Stack */
+.arch-wallet-stack { position: relative; height: 224px; margin: 2px 0 4px; }
+.arch-pass {
+  position: absolute; left: 0; right: 0; height: 138px; border-radius: 26px; padding: 15px 17px;
+  color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; text-align: start;
+  border: 1px solid rgba(255, 255, 255, .42);
+  -webkit-backdrop-filter: blur(18px) saturate(210%); backdrop-filter: blur(18px) saturate(210%);
+  box-shadow: inset 0 1.5px 0.6px rgba(255, 255, 255, .58), 0 14px 28px -10px rgba(8, 18, 42, .42);
+  transition: top .25s cubic-bezier(.22, 1, .36, 1), transform .25s ease;
+}
+.arch-pass.p0 { background: linear-gradient(135deg, rgba(29, 78, 216, .84), rgba(14, 165, 233, .64)); }
+.arch-pass.p1 { background: linear-gradient(135deg, rgba(180, 83, 9, .84), rgba(245, 158, 11, .64)); }
+.arch-pass.p2 { background: linear-gradient(135deg, rgba(109, 40, 217, .84), rgba(219, 39, 119, .62)); }
+.arch-pass .p-badge {
+  font-size: 10.5px; padding: 3px 9px; border-radius: 999px;
+  background: rgba(255, 255, 255, .20); border: 1px solid rgba(255, 255, 255, .36);
+}
+.arch-pass .p-big { font-size: 25px; font-weight: 800; letter-spacing: -.4px; }
+.arch-orbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+.arch-orb-col { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; color: var(--text2); font-weight: 600; }
+.arch-orb {
+  width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--card); border: 1px solid var(--c-rim, var(--hair)); box-shadow: var(--shadow); color: var(--accent);
+}
+html[data-skin^=crystal-] .arch-orb {
+  background: var(--glass-bg); -webkit-backdrop-filter: blur(14px) saturate(210%); backdrop-filter: blur(14px) saturate(210%);
+}
+.arch-orb.prominent {
+  background: linear-gradient(135deg, var(--fab-top), var(--fab-bottom)); color: var(--fab-icon);
+  border-color: rgba(255, 255, 255, .52);
+}
+.arch-tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+/* #39 · Chronicle Optical Timeline */
+.arch-chr-wrap { position: relative; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 10px; }
+.arch-chr-line {
+  position: absolute; top: 8px; bottom: 8px; inset-inline-start: 7px; width: 2.5px; border-radius: 999px;
+  background: linear-gradient(180deg, var(--gold), var(--accent), var(--pos));
+  box-shadow: 0 0 10px var(--c-acc-glow, rgba(59, 130, 246, .35));
+}
+.arch-chr-item { position: relative; }
+.arch-chr-dot {
+  position: absolute; inset-inline-start: -20px; top: 18px; width: 11px; height: 11px; border-radius: 50%;
+  border: 2px solid #FFFFFF; background: var(--accent); box-shadow: 0 0 8px var(--c-acc-glow, rgba(59, 130, 246, .4));
+}
+.arch-chr-item.future .card { border-style: dashed !important; }
+.arch-chr-today {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+  background: linear-gradient(135deg, var(--fab-top), var(--fab-bottom)); color: var(--fab-icon);
+  font-size: 12px; font-weight: 700; align-self: flex-start;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 8px 18px -6px var(--c-acc-glow, rgba(0, 0, 0, .25));
+}
+
+/* #41 · 3 Financial Health Rings Dome */
+.arch-dome-wrap { display: flex; justify-content: center; padding: 4px 0; }
+.arch-dome {
+  width: 214px; height: 214px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  position: relative; background: var(--card); border: 1px solid var(--c-rim, var(--hair)); box-shadow: var(--shadow);
+}
+html[data-skin^=crystal-] .arch-dome {
+  background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--c-blur)) saturate(220%); backdrop-filter: blur(var(--c-blur)) saturate(220%);
+  box-shadow: inset 0 2px 2px var(--c-spec-hi), inset 0 -8px 20px rgba(0, 0, 0, .14), 0 18px 34px -12px var(--c-shadow);
+}
+.arch-dome-center { position: absolute; text-align: center; pointer-events: none; }
+.arch-ring-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.arch-ring-pill {
+  padding: 9px 6px; border-radius: 18px; text-align: center;
+  border: 1.5px solid var(--c-rim, var(--div)); background: var(--card);
+}
+html[data-skin^=crystal-] .arch-ring-pill { background: var(--glass-bg); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.arch-ring-pill.on { border-color: var(--accent); transform: translateY(-1px); }
+
+/* #44 · Stained-Glass Prism Mosaic */
+.arch-mosaic-grid {
+  display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 130px 92px 84px; gap: 8px;
+}
+.arch-mosaic-pane {
+  border-radius: 22px; padding: 12px; color: #FFFFFF; text-align: start;
+  display: flex; flex-direction: column; justify-content: space-between;
+  border: 1px solid rgba(255, 255, 255, .44);
+  -webkit-backdrop-filter: blur(16px) saturate(210%); backdrop-filter: blur(16px) saturate(210%);
+  box-shadow: inset 0 1.4px 0.7px rgba(255, 255, 255, .62), 0 10px 22px -10px rgba(10, 18, 40, .34);
+  transition: transform .15s ease, box-shadow .18s ease;
+}
+.arch-mosaic-pane.on { border: 2px solid #FFFFFF; box-shadow: inset 0 1.4px 0.8px rgba(255, 255, 255, .85), 0 0 0 2px var(--accent); }
+.arch-mosaic-pane.p0 { grid-column: 1 / 2; grid-row: 1 / 3; }
+.arch-mosaic-pane.p1 { grid-column: 2 / 3; grid-row: 1 / 2; }
+.arch-mosaic-pane.p2 { grid-column: 2 / 3; grid-row: 2 / 3; }
+.arch-mosaic-pane.p3 { grid-column: 1 / 2; grid-row: 3 / 4; }
+.arch-mosaic-pane.p4 { grid-column: 2 / 3; grid-row: 3 / 4; }
+
+/* #45 · Spatial 6-Window Bento Launchpad */
+.arch-bento-grid {
+  display: grid; grid-template-columns: 1.12fr 1fr; grid-template-rows: auto auto auto auto; gap: 10px;
+}
+.arch-bento-win {
+  padding: 13px 14px; border-radius: 24px; text-align: start; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+}
+.arch-bento-win.span2 { grid-column: 1 / 3; }
+.arch-bento-win.tall { grid-row: span 2; }
+.arch-bento-dock {
+  position: fixed; bottom: calc(10px + var(--safe-bottom)); left: 12px; right: 12px;
+  max-width: calc(var(--max-width) - 24px); margin: 0 auto; z-index: 20;
+  height: 60px; border-radius: 999px; padding: 6px; display: flex; align-items: center; gap: 6px;
+  background: var(--nav); border: 1px solid var(--c-rim, var(--hair)); box-shadow: var(--nav-shadow);
+}
+html[data-skin^=crystal-] .arch-bento-dock {
+  background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--c-blur)) saturate(220%); backdrop-filter: blur(var(--c-blur)) saturate(220%);
+}
+.arch-bento-dock .act {
+  flex: 1; height: 100%; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  background: var(--hero-tint); border: 1px solid var(--hero-line); color: var(--text);
+}
+.arch-bento-dock .act.prominent {
+  background: linear-gradient(135deg, var(--fab-top), var(--fab-bottom)); color: var(--fab-icon);
+  border-color: rgba(255, 255, 255, .48);
+}
+.arch-bento-dock .icon-orb {
+  width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--hero-tint); border: 1px solid var(--hero-line); color: var(--text);
+}
+
+/* #49 · Liquid Glass Budget Jars */
+.arch-jars-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.arch-jar {
+  position: relative; min-height: 158px; border-radius: 26px; padding: 13px; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--card); border: 1px solid var(--c-rim, var(--hair)); box-shadow: var(--shadow);
+}
+html[data-skin^=crystal-] .arch-jar {
+  background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--c-blur)) saturate(215%); backdrop-filter: blur(var(--c-blur)) saturate(215%);
+}
+.arch-jar-liq {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 0;
+  transition: height .35s cubic-bezier(.22, 1, .36, 1);
+}
+.arch-jar-top, .arch-jar-foot { position: relative; z-index: 2; }
+.arch-jar-drop {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, .78); border: 1px solid #FFFFFF; color: #0B1528;
+}
+.arch-jar-foot {
+  background: rgba(255, 255, 255, .74); border: 1px solid rgba(255, 255, 255, .88);
+  color: #0B1528; border-radius: 15px; padding: 6px 9px;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 4px;
+}
+html[data-theme=dark] .arch-jar-foot {
+  background: rgba(8, 16, 34, .72); border-color: rgba(255, 255, 255, .24); color: #FFFFFF;
+}
+
+/* #52 · Capillary Bullet Pulse Comparator */
+.arch-bullet-track {
+  position: relative; height: 14px; border-radius: 999px; padding: 2px;
+  background: var(--hero-tint); border: 1px solid var(--hero-line); overflow: visible;
+}
+.arch-bullet-fill { height: 100%; border-radius: 999px; transition: width .35s ease; }
+.arch-bullet-tick {
+  position: absolute; top: -3px; bottom: -3px; width: 3px; border-radius: 999px;
+  background: var(--text); box-shadow: 0 0 8px rgba(255, 255, 255, .75);
+}
+html[data-theme=dark] .arch-bullet-tick { background: #FFFFFF; }
+.arch-bullet-row {
+  padding: 8px 10px; border-radius: 16px; border: 1px solid transparent; text-align: start;
+  display: flex; flex-direction: column; gap: 6px; width: 100%;
+}
+.arch-bullet-row.on { background: var(--hero-tint); border-color: var(--accent); }

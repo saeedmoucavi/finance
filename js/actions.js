@@ -7,6 +7,7 @@ import { backup, pickImport, shareFile } from './features/backup.js';
 import { pinKey, pinSetup } from './features/lock.js';
 import { refreshAll } from './market.js';
 import { openAdd } from './sheets/add.js';
+import { openBucketCapDialog, openStyleSheet } from './screens/architectures.js';
 import { openAdjust, openAsset } from './sheets/asset.js';
 import { openDebt, openSettle } from './sheets/debt.js';
 import { openLoan } from './sheets/loan.js';
@@ -100,8 +101,29 @@ export const A = {
     const tab = S.lists.tab;
     nameDialog(tr('add_item'), '', (n) => (tab === 2 ? D.addAccount(n, isFa()) : D.addCategory(n, tab === 1 ? 'income' : 'expense', isFa())));
   },
-  // settings
+  // settings & crystal architectures
   setTheme: (ds) => { localStorage.setItem('theme', ds.t); loadPrefs(); render(); },
+  setArch: (ds) => { localStorage.setItem('arch', ds.id); loadPrefs(); render(); },
+  setClarity: (ds) => { const cs = ['ultra', 'silky', 'reduced']; localStorage.setItem('clarity', cs[Number(ds.i)] || 'ultra'); loadPrefs(); render(); },
+  openStyleSheet,
+  homeMonth: (ds) => { const [y, m] = S.home.ym || J.today(); S.home.ym = J.addMonths(y, m, Number(ds.n)); render(); },
+  homeHeroView: (ds) => { S.home.heroView = ds.v === 'ring' ? 'ring' : 'tiles'; render(); },
+  addMode: (ds) => openAdd(ds.m || 'expense'),
+  archWalletFront: (ds) => { S.arch.walletFront = Number(ds.i); render(); },
+  archWalletTab: (ds) => { S.arch.walletTab = Number(ds.i); render(); },
+  archChrFilter: (ds) => { const fs = ['all', 'future', 'expense', 'income']; S.arch.chrFilter = fs[Number(ds.i)] || 'all'; render(); },
+  archRing: (ds) => { S.arch.ringSel = Number(ds.i); render(); },
+  archMosaicMode: (ds) => { S.arch.mosaicMode = Number(ds.i) === 1 ? 'asset' : 'expense'; S.arch.mosaicSel = 0; render(); },
+  archMosaicSel: (ds) => { S.arch.mosaicSel = Number(ds.i); render(); },
+  archMosaicGo(ds) {
+    if (S.arch.mosaicMode === 'asset') { go('assets'); return; }
+    S.tx.cat = ds.cid && Number(ds.cid) > 0 ? Number(ds.cid) : null;
+    S.tx.filter = 0;
+    go('tx');
+  },
+  archJarCap: (ds) => openBucketCapDialog(Number(ds.i)),
+  archJarAdd: (ds) => openAdd(ds.m || 'expense'),
+  archPulseSel: (ds) => { S.arch.pulseSel = Number(ds.i); render(); },
   setLang: (ds) => { D.setSetting('lang', ds.i === '0' ? 'fa' : 'en'); loadPrefs(); render(); },
   setUnit: (ds) => { D.setSetting('unit', ds.i === '1' ? 'rial' : 'toman'); loadPrefs(); S.counts = {}; render(); },
   setDigits: () => { D.setSetting('fa_digits', prefs.faDigits ? '0' : '1'); loadPrefs(); render(); },

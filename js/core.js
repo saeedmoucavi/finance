@@ -3,7 +3,7 @@ import { TEXT } from './strings.js';
 import * as J from './jalali.js';
 
 /** Live preferences; loaded from the database's settings table (same keys as the other apps). */
-export const prefs = { lang: 'fa', unit: 'toman', faDigits: true, theme: 'auto', reminderDays: 3 };
+export const prefs = { lang: 'fa', unit: 'toman', faDigits: true, theme: 'auto', arch: 'classic', clarity: 'ultra', reminderDays: 3 };
 
 export const isFa = () => prefs.lang === 'fa';
 

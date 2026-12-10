@@ -5,7 +5,7 @@ import { ic } from '../icons.js';
 import { renderLock } from '../features/lock.js';
 import { startAutoRefresh, stopAutoRefresh } from '../market.js';
 import { SCREENS } from '../screens/index.js';
-import { resolveSkin } from '../theme.js';
+import { resolveArch, resolveSkin } from '../theme.js';
 import { layers, pop } from './layers.js';
 import { $app, S, TABS } from './state.js';
 
@@ -16,20 +16,51 @@ export function loadPrefs() {
   prefs.faDigits = (s.fa_digits ?? '1') === '1';
   prefs.reminderDays = Number(s.reminder_days) || 3;
   prefs.theme = localStorage.getItem('theme') || 'auto';
+  prefs.arch = resolveArch(localStorage.getItem('arch') || 'classic').id;
+  const savedClarity = localStorage.getItem('clarity') || 'ultra';
+  prefs.clarity = (savedClarity === 'silky' || savedClarity === 'reduced') ? savedClarity : 'ultra';
   document.documentElement.lang = prefs.lang;
   document.documentElement.dir = isFa() ? 'rtl' : 'ltr';
   applyTheme();
 }
 
 export function applyTheme() {
-  const skin = resolveSkin(prefs.theme, window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const sysDark = typeof window !== 'undefined' && window.matchMedia
+    ? window.matchMedia('(prefers-color-scheme: dark)').matches : false;
+  const skin = resolveSkin(prefs.theme, sysDark);
+  const arch = resolveArch(prefs.arch);
   S.dark = skin.dark;
   S.skin = skin.id;
+  S.skinMeta = skin;
+  S.arch.id = arch.id;
   document.documentElement.dataset.theme = skin.dark ? 'dark' : 'light';
   document.documentElement.dataset.skin = skin.id;
-  document.querySelector('meta[name=theme-color]').content = skin.bar;
+  document.documentElement.dataset.arch = arch.id;
+  document.documentElement.dataset.clarity = prefs.clarity;
+  const metaBar = document.querySelector('meta[name=theme-color]');
+  if (metaBar) metaBar.content = skin.bar;
 }
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { applyTheme(); render(); });
+if (typeof window !== 'undefined' && window.matchMedia) {
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { applyTheme(); render(); });
+}
+
+// Live pointer Fresnel reflection on crystal cards (skipped when reduced-motion is requested)
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointermove', (e) => {
+    if (!S.skin || !S.skin.startsWith('crystal-')) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const tgt = e.target;
+    if (!tgt || typeof tgt.closest !== 'function') return;
+    const card = tgt.closest('.page .card, .hero, .loanstrip, .tile, .arch-glass');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const px = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    const py = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+    card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+    card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+  }, { passive: true });
+}
 
 // ================================================================== render
 
@@ -37,7 +68,8 @@ export function render(keepScroll = true) {
   if (S.locked) return renderLock();
   const cur = S.stack[S.stack.length - 1];
   const y = keepScroll && S.last === cur ? window.scrollY : 0;
-  $app.innerHTML = '<div class="statusbar"></div>' + SCREENS[cur]() + (TABS.includes(cur) ? navHtml(cur) : '');
+  const customHomeNav = cur === 'home' && resolveArch(S.arch.id).customNav;
+  $app.innerHTML = '<div class="statusbar"></div>' + SCREENS[cur]() + (TABS.includes(cur) && !customHomeNav ? navHtml(cur) : '');
   window.scrollTo(0, y);
   S.last = cur;
   runCounters();
@@ -48,6 +80,16 @@ export function render(keepScroll = true) {
 
 export function navHtml(cur) {
   const it = (id, icon, label) => `<button class="it ${cur === id ? 'on' : ''}" data-a="go" data-s="${id}">${ic(icon, 23, cur === id ? 2 : 1.8)}<span>${tr(label)}</span><span class="ln"></span></button>`;
+  const mode = S.skinMeta?.navMode;
+  if (mode === 'split') {
+    return `<nav class="nav nav-split"><div class="nav-capsule">${it('home', 'home', 'nav_home')}${it('tx', 'receipt', 'nav_tx')}${it('assets', 'safe', 'nav_assets')}${it('more', 'more', 'nav_more')}</div>
+      <button class="fab nav-orb-fab" data-a="add" aria-label="+">${ic('plus', 24, 2.2)}</button></nav>`;
+  }
+  if (mode === 'integrated') {
+    return `<nav class="nav nav-integrated"><div class="in">${it('home', 'home', 'nav_home')}${it('tx', 'receipt', 'nav_tx')}
+      <button class="fab nav-mid-fab" data-a="add" aria-label="+">${ic('plus', 23, 2.2)}</button>
+      ${it('assets', 'safe', 'nav_assets')}${it('more', 'more', 'nav_more')}</div></nav>`;
+  }
   return `<nav class="nav"><button class="fab" data-a="add" aria-label="+">${ic('plus', 24, 2.2)}</button><div class="in">
     ${it('home', 'home', 'nav_home')}${it('tx', 'receipt', 'nav_tx')}<span style="width:56px"></span>${it('assets', 'safe', 'nav_assets')}${it('more', 'more', 'nav_more')}</div></nav>`;
 }

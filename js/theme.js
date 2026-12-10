@@ -1,9 +1,21 @@
 // Colours used by charts and loan marks. Interface colours (backgrounds, text,
 // accents) are CSS variables in css/tokens.css.
 
-/** The looks the user can pick (css/skins.css). `dark` picks the dark base palette,
+/** The looks the user can pick (css/skins.css & css/crystal.css). `dark` picks the dark base palette,
  *  `bar` is the browser / status bar colour, `pv` the picker preview: [page, headline card, card, accent]. */
 export const SKINS = [
+  { id: 'crystal-ios26-pure', code: '#53', crystal: true, dark: false, bar: '#DCEEFF', navMode: 'split', heroMode: 'donut', expMode: 'tubes',
+    pv: ['linear-gradient(155deg,#bfe2ff,#eaf5ff 55%,#d4e7ff)', 'rgba(255,255,255,.54)', 'rgba(255,255,255,.40)', '#0284C7'] },
+  { id: 'crystal-diamond-daylight', code: '#54', crystal: true, dark: false, bar: '#E8EFFB', navMode: 'center', heroMode: 'tiles', expMode: 'ribbon', twinStrip: 'assets',
+    pv: ['linear-gradient(155deg,#c9dbff,#eef3fc 55%,#dce6ff)', 'rgba(255,255,255,.62)', 'rgba(255,255,255,.46)', '#1D4ED8'] },
+  { id: 'crystal-emerald-lagoon', code: '#55', crystal: true, dark: false, bar: '#DFF8F2', navMode: 'integrated', heroMode: 'safe', expMode: 'hbars', stepper: true, payPill: true,
+    pv: ['linear-gradient(155deg,#a7f3d0,#e4fbf6 55%,#bae6fd)', 'rgba(255,255,255,.54)', 'rgba(255,255,255,.38)', '#059669'] },
+  { id: 'crystal-aurora-prism', code: '#58', crystal: true, dark: false, bar: '#EFEBFD', navMode: 'integrated', heroMode: 'toggle', expMode: 'hbars', dichroic: true,
+    pv: ['linear-gradient(155deg,#bae6fd,#e9d5ff 50%,#fbcfe8)', 'rgba(255,255,255,.52)', 'rgba(255,255,255,.36)', '#6366F1'] },
+  { id: 'crystal-sapphire-depth', code: '#56', crystal: true, dark: true, bar: '#061229', navMode: 'center', heroMode: 'spark', expMode: 'tubes',
+    pv: ['linear-gradient(155deg,#0ea5e9,#091a3c 52%,#1e1b4b)', 'rgba(255,255,255,.18)', 'rgba(255,255,255,.10)', '#38BDF8'] },
+  { id: 'crystal-arctic-ice', code: '#59', crystal: true, dark: false, bar: '#E3F3FF', navMode: 'center', heroMode: 'quick', expMode: 'ribbon', twinStrip: 'savings',
+    pv: ['linear-gradient(155deg,#7dd3fc,#ebf7ff 54%,#bfdbfe)', 'rgba(255,255,255,.46)', 'rgba(255,255,255,.32)', '#0284C7'] },
   { id: 'light', dark: false, bar: '#ECEDEF', pv: ['#ECEDEF', '#1B1F26', '#FFFFFF', '#2E3440'] },
   { id: 'dark', dark: true, bar: '#121419', pv: ['#121419', '#0B0D11', '#1D2027', '#E6E9EE'] },
   { id: 'glass-night', dark: true, bar: '#0B1220', pv: ['linear-gradient(160deg,#2B4A8C,#0B1220 60%)', 'rgba(255,255,255,.16)', 'rgba(255,255,255,.10)', '#8FB4FF'] },
@@ -12,9 +24,28 @@ export const SKINS = [
   { id: 'brutal', dark: false, bar: '#FAFAF7', pv: ['#FAFAF7', '#FFD43B', '#FFFFFF', '#3D5AFE'] },
   { id: 'soft', dark: false, bar: '#E7EAF0', pv: ['#E7EAF0', '#E7EAF0', '#E7EAF0', '#5361D9'] },
 ];
-/** The saved choice ('auto' follows the phone between light and dark). */
+
+/** Switchable UI architectures (Home & navigation layouts that pair with any skin). */
+export const ARCHS = [
+  { id: 'classic', code: '', icon: 'home', customNav: false },
+  { id: 'arch-apple-wallet-stack', code: '#33', icon: 'wallet', customNav: true },
+  { id: 'arch-chronicle-stream', code: '#39', icon: 'list', customNav: false },
+  { id: 'arch-activity-rings', code: '#41', icon: 'chart', customNav: false },
+  { id: 'arch-treemap-mosaic', code: '#44', icon: 'other', customNav: false },
+  { id: 'arch-bento-launchpad', code: '#45', icon: 'layers', customNav: true },
+  { id: 'arch-envelope-buckets', code: '#49', icon: 'safe', customNav: false },
+  { id: 'arch-pulse-comparator', code: '#52', icon: 'up', customNav: false },
+];
+
+export const themeKey = (id) => 'theme_' + id.replace(/-/g, '_');
+export const archKey = (id) => (id === 'classic' ? 'arch_classic' : id.replace(/-/g, '_'));
+
+/** The saved choice ('auto' follows the phone between Crystal Pure & Crystal Sapphire). */
 export function resolveSkin(saved, sysDark) {
-  return SKINS.find((s) => s.id === saved) || SKINS[sysDark ? 1 : 0];
+  return SKINS.find((s) => s.id === saved) || SKINS.find((s) => s.id === (sysDark ? 'crystal-sapphire-depth' : 'crystal-ios26-pure'));
+}
+export function resolveArch(saved) {
+  return ARCHS.find((a) => a.id === saved) || ARCHS[0];
 }
 
 /** Donut / legend colours shared with the desktop dashboard. */

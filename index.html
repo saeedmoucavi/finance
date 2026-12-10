@@ -16,21 +16,37 @@
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/skins.css">
+<link rel="stylesheet" href="css/crystal.css">
 <link rel="stylesheet" href="css/print.css">
 <script>
-  // pick the theme before first paint so there is no flash
+  // pick the theme, layout architecture and glass clarity before first paint so there is no flash
   (function () {
-    // keep in step with SKINS in js/theme.js
-    var dark = { 'dark': 1, 'glass-night': 1, 'glass-graphite': 1 };
-    var known = ['light', 'dark', 'glass-night', 'glass-graphite', 'glass-snow', 'brutal', 'soft'];
+    // keep in step with SKINS and ARCHS in js/theme.js
+    var dark = { 'dark': 1, 'glass-night': 1, 'glass-graphite': 1, 'crystal-sapphire-depth': 1 };
+    var known = [
+      'crystal-ios26-pure', 'crystal-diamond-daylight', 'crystal-emerald-lagoon',
+      'crystal-aurora-prism', 'crystal-sapphire-depth', 'crystal-arctic-ice',
+      'light', 'dark', 'glass-night', 'glass-graphite', 'glass-snow', 'brutal', 'soft'
+    ];
+    var archs = [
+      'classic', 'arch-apple-wallet-stack', 'arch-chronicle-stream', 'arch-activity-rings',
+      'arch-treemap-mosaic', 'arch-bento-launchpad', 'arch-envelope-buckets', 'arch-pulse-comparator'
+    ];
     var t = localStorage.getItem('theme') || 'auto';
-    if (known.indexOf(t) < 0) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    if (known.indexOf(t) < 0) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'crystal-sapphire-depth' : 'crystal-ios26-pure';
+    var a = localStorage.getItem('arch') || 'classic';
+    if (archs.indexOf(a) < 0) a = 'classic';
+    var c = localStorage.getItem('clarity') || 'ultra';
+    if (c !== 'ultra' && c !== 'silky' && c !== 'reduced') c = 'ultra';
     document.documentElement.dataset.theme = dark[t] ? 'dark' : 'light';
     document.documentElement.dataset.skin = t;
+    document.documentElement.dataset.arch = a;
+    document.documentElement.dataset.clarity = c;
   })();
 </script>
 </head>
 <body>
+<div id="crystal-bg" aria-hidden="true"><i class="rb r1"></i><i class="rb r2"></i><i class="ob o1"></i><i class="ob o2"></i><i class="ob o3"></i></div>
 <div id="app"><div class="hint" style="padding-top:45vh">…</div></div>
 <div id="layers"></div>
 <div id="report" class="report"></div>

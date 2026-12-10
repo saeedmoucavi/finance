@@ -106,8 +106,11 @@ export function qty(v) {
   return digits(s).replace(/\./g, isFa() && prefs.faDigits ? '٫' : '.');
 }
 
+let chartSeq = 0;
+
 /** Area line chart of a value series ({dates, values}); time runs left to right. */
 export function lineChart(series, color, { w = 340, h = 190 } = {}) {
+  const gid = `lcg-${++chartSeq}`;
   const { dates, values } = series;
   const pad = { l: 58, r: 12, t: 12, b: 26 };
   const W = w - pad.l - pad.r;
@@ -133,8 +136,8 @@ export function lineChart(series, color, { w = 340, h = 190 } = {}) {
   const mid = Math.floor(dates.length / 2);
   const xl = (i, anchor) => `<text x="${x(i).toFixed(1)}" y="${h - 6}" text-anchor="${anchor}" font-size="9.5" fill="currentColor" fill-opacity=".55" font-family="Vazir">${dayMonth(dates[i])}</text>`;
   return `<svg class="linechart" viewBox="0 0 ${w} ${h}" width="100%" style="display:block;direction:ltr">
-    <defs><linearGradient id="lcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".38"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
-    ${grid}<path d="${area}" fill="url(#lcg)"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".38"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    ${grid}<path d="${area}" fill="url(#${gid})"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
     <circle cx="${lx}" cy="${ly}" r="6" fill="${color}" opacity=".25"/><circle cx="${lx}" cy="${ly}" r="3.4" fill="${color}"/>
     ${xl(0, 'start')}${dates.length > 20 ? xl(mid, 'middle') : ''}${xl(dates.length - 1, 'end')}</svg>`;
 }

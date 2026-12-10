@@ -1,11 +1,12 @@
 // Offline support: every file of the app is cached on install, so it opens
 // without internet. Bump VERSION on each release so phones fetch the new files.
-const VERSION = 'pfd-v6';
+const VERSION = 'pfd-v7';
 const FILES = [
   './',
   'index.html',
   'manifest.webmanifest',
   'css/app.css',
+  'css/crystal.css',
   'css/print.css',
   'css/skins.css',
   'css/tokens.css',
@@ -21,6 +22,7 @@ const FILES = [
   'js/theme.js',
   'js/features/backup.js',
   'js/features/lock.js',
+  'js/screens/architectures.js',
   'js/screens/assets.js',
   'js/screens/debts.js',
   'js/screens/home.js',

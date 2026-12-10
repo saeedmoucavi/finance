@@ -441,8 +441,32 @@ export const TEXT = {
   "Appearance"
  ],
  "appearance_sub": [
-  "۷ ظاهر: روشن، تیره، شیشه‌ای، رنگی، نرم",
-  "7 looks: light, dark, glass, bold, soft"
+  "۱۳ پوسته کریستالی و کلاسیک · ۸ معماری چیدمان",
+  "13 crystal & classic looks · 8 UI layouts"
+ ],
+ "theme_crystal_ios26_pure": [
+  "کریستال خالص iOS 26",
+  "Crystal · Pure iOS 26"
+ ],
+ "theme_crystal_diamond_daylight": [
+  "الماس روز و منشور نقره‌ای",
+  "Crystal · Diamond Daylight"
+ ],
+ "theme_crystal_emerald_lagoon": [
+  "زمرد شفاف و تالاب فیروزه‌ای",
+  "Crystal · Emerald Lagoon"
+ ],
+ "theme_crystal_aurora_prism": [
+  "شفق منشوری هفت‌رنگ",
+  "Crystal · Aurora Prism"
+ ],
+ "theme_crystal_sapphire_depth": [
+  "یاقوت کبود فضایی",
+  "Crystal · Sapphire Depth"
+ ],
+ "theme_crystal_arctic_ice": [
+  "یخ قطبی فوق‌شفاف",
+  "Crystal · Arctic Ice"
  ],
  "theme_glass_night": [
   "شیشه‌ای · شب",
@@ -1143,5 +1167,277 @@ export const TEXT = {
  "link_market": [
   "قیمت این دارایی از بازار خوانده می‌شود",
   "This asset is priced from the market"
+ ],
+ "crystal_skins": [
+  "پوسته‌های کریستالی iOS 26 Liquid Glass",
+  "iOS 26 Crystal Liquid Glass"
+ ],
+ "classic_skins": [
+  "پوسته‌های کلاسیک و اصلی",
+  "Classic & standard looks"
+ ],
+ "clarity_title": [
+  "وضوح و شفافیت شیشه",
+  "Glass clarity"
+ ],
+ "clarity_ultra": [
+  "فوق‌شفاف کریستالی",
+  "Ultra crystal"
+ ],
+ "clarity_silky": [
+  "شیشه ابریشمی",
+  "Silky glass"
+ ],
+ "clarity_reduced": [
+  "کاهش شفافیت",
+  "Reduced blur"
+ ],
+ "ui_arch": [
+  "معماری رابط کاربری",
+  "UI architecture"
+ ],
+ "ui_arch_sub": [
+  "۸ چیدمان تعاملی (قابل ترکیب با همه پوسته‌ها)",
+  "8 interactive layouts (works with every look)"
+ ],
+ "quick_style": [
+  "پوسته کریستالی و چیدمان",
+  "Look & UI layout"
+ ],
+ "arch_classic": [
+  "ساختار اصیل برنامه",
+  "Classic Dashboard"
+ ],
+ "arch_classic_sub": [
+  "تراز ماه، وام‌ها، هزینه‌ها و سررسیدها با جزئیات کریستالی هر پوسته",
+  "Original hierarchy elevated with each crystal skin's signature details"
+ ],
+ "arch_apple_wallet_stack": [
+  "پشته کارت‌های کیف‌پول کریستالی",
+  "Crystal Wallet Stack"
+ ],
+ "arch_apple_wallet_stack_sub": [
+  "۳ پاس شیشه‌ای روی‌هم (تراز، دارایی، وام) + ۴ گوی اقدام و سوییچر بالا",
+  "3 overlapping crystal passes (Balance, Assets, Loans) + 4 lensing orbs"
+ ],
+ "arch_chronicle_stream": [
+  "تایم‌لاین فیبر نوری روزشمار",
+  "Chronicle Optical Timeline"
+ ],
+ "arch_chronicle_stream_sub": [
+  "ستون زمانی پیوسته: اقساط و سررسید آینده بالا، تراکنش‌ها پایین «امروز»",
+  "Vertical timeline spine: upcoming dues above Today, history below"
+ ],
+ "arch_activity_rings": [
+  "گنبد کریستالی سه حلقه سلامت مالی",
+  "3 Financial Health Rings"
+ ],
+ "arch_activity_rings_sub": [
+  "۳ حلقه زنده (ذخیره، کنترل هزینه، اقساط) داخل گنبد شیشه‌ای + ۴ کاشی",
+  "3 live concentric rings (Savings, Spending, Loans) in a watch-crystal dome"
+ ],
+ "arch_treemap_mosaic": [
+  "موزاییک منشوری شیشه رنگی",
+  "Stained-Glass Prism Mosaic"
+ ],
+ "arch_treemap_mosaic_sub": [
+  "بلوک‌های مساحتی ۲بعدی هزینه‌ها و دارایی‌ها با فیلتر تک‌لمسی",
+  "Proportional 2D beveled prism tiles for expenses & assets"
+ ],
+ "arch_bento_launchpad": [
+  "لانچر فضایی ۶ پنجره معلق",
+  "Spatial 6-Window Bento"
+ ],
+ "arch_bento_launchpad_sub": [
+  "گرید فضایی ۶ ویجت زنده در یک قاب + نوار پرتاب یکپارچه پایین",
+  "6 live spatial glass windows in one glance + united launch bar"
+ ],
+ "arch_envelope_buckets": [
+  "ظرف‌های شیشه‌ای سطح مایع",
+  "Liquid Glass Budget Jars"
+ ],
+ "arch_envelope_buckets_sub": [
+  "۴ ظرف شفاف پرشونده برای ضروری، اقساط، شخصی و ذخیره با ثبت مستقیم",
+  "4 liquid-fill jars for Essentials, Loans, Personal & Savings"
+ ],
+ "arch_pulse_comparator": [
+  "لوله‌های مویین مقایسه‌ای ماه‌به‌ماه",
+  "Month-over-Month Pulse"
+ ],
+ "arch_pulse_comparator_sub": [
+  "گیج سرعت خرج روزشمار + ۴ لوله گلوله‌ای با خط مرجع ماه قبل",
+  "Daily pace gauge + 4 bullet tubes benchmarked against last month"
+ ],
+ "safe_balance": [
+  "مانده امن",
+  "Safe to spend"
+ ],
+ "savings_rate": [
+  "نرخ ذخیره",
+  "Savings rate"
+ ],
+ "hero_tiles": [
+  "کارت‌ها",
+  "Tiles"
+ ],
+ "hero_ring": [
+  "حلقه",
+  "Ring"
+ ],
+ "wallet_tab_main": [
+  "کیف‌پول من",
+  "My wallet"
+ ],
+ "wallet_tab_tools": [
+  "گزارش و ابزار",
+  "Reports & tools"
+ ],
+ "wallet_open_section": [
+  "باز کردن بخش کامل",
+  "Open full view"
+ ],
+ "wallet_tap_hint": [
+  "برای جلو آوردن کارت لمس کنید",
+  "Tap any pass to bring forward"
+ ],
+ "chr_all": [
+  "همه",
+  "All"
+ ],
+ "chr_future": [
+  "آینده",
+  "Upcoming"
+ ],
+ "chr_expense": [
+  "هزینه‌ها",
+  "Expenses"
+ ],
+ "chr_income": [
+  "درآمد و بازار",
+  "Income & market"
+ ],
+ "chr_add_btn": [
+  "افزودن به تایم‌لاین",
+  "Add to timeline"
+ ],
+ "chr_empty_future": [
+  "سررسید آینده‌ای ثبت نشده",
+  "No upcoming dues"
+ ],
+ "chr_empty_past": [
+  "هنوز رویداد گذشته‌ای ثبت نشده",
+  "No recent entries yet"
+ ],
+ "ring_savings": [
+  "پس‌انداز",
+  "Savings"
+ ],
+ "ring_budget": [
+  "مصرف ماه",
+  "Spending"
+ ],
+ "ring_loans": [
+  "اقساط",
+  "Loans"
+ ],
+ "health_score": [
+  "سلامت مالی",
+  "Financial health"
+ ],
+ "mosaic_exp": [
+  "موزاییک هزینه‌ها",
+  "Expenses mosaic"
+ ],
+ "mosaic_ast": [
+  "موزاییک دارایی‌ها",
+  "Assets mosaic"
+ ],
+ "mosaic_filter_tx": [
+  "مشاهده تراکنش‌های این دسته",
+  "Filter transactions"
+ ],
+ "mosaic_open_assets": [
+  "مدیریت در صفحه دارایی‌ها",
+  "Manage in Assets"
+ ],
+ "bento_next_due": [
+  "قسط بعدی",
+  "Next installment"
+ ],
+ "bento_recent": [
+  "تراکنش اخیر",
+  "Recent entry"
+ ],
+ "bento_debts_net": [
+  "خالص طلب و بدهی",
+  "Net receivables"
+ ],
+ "jar_essentials": [
+  "ضروری و معیشت",
+  "Essentials"
+ ],
+ "jar_loans": [
+  "اقساط و تعهدات",
+  "Installments"
+ ],
+ "jar_personal": [
+  "شخصی و تفریح",
+  "Personal"
+ ],
+ "jar_savings": [
+  "ذخیره و دارایی",
+  "Savings"
+ ],
+ "jar_resources": [
+  "منابع در دسترس ماه",
+  "Monthly resources"
+ ],
+ "jar_cap": [
+  "سقف %s",
+  "Cap %s"
+ ],
+ "jar_edit_cap": [
+  "تنظیم سقف ماهانه پاکت",
+  "Set monthly jar cap"
+ ],
+ "pulse_pace_title": [
+  "سرعت خرج تا روز %s",
+  "Spending pace (day %s)"
+ ],
+ "pulse_vs_prev": [
+  "خط سفید = %s (%s)",
+  "White tick = %s (%s)"
+ ],
+ "pulse_cats": [
+  "مقایسه دسته‌ها با ماه قبل",
+  "Category bullets vs last month"
+ ],
+ "pulse_equal": [
+  "برابر با ماه قبل",
+  "Same as last month"
+ ],
+ "pulse_no_prev": [
+  "دادهٔ ماه قبل ثبت نشده",
+  "No last-month baseline yet"
+ ],
+ "tx_count_short": [
+  "%s مورد",
+  "%s items"
+ ],
+ "recent_tx": [
+  "تراکنش‌های اخیر",
+  "Recent entries"
+ ],
+ "add_expense": [
+  "ثبت هزینه",
+  "Add expense"
+ ],
+ "add_income": [
+  "ثبت درآمد",
+  "Add income"
+ ],
+ "reset_month": [
+  "ماه جاری",
+  "This month"
  ]
 };
