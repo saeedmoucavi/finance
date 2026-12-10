@@ -121,6 +121,13 @@ export const A = {
     S.tx.filter = 0;
     go('tx');
   },
+  bentoCatGo(ds) {
+    if (!ds.cid || Number(ds.cid) <= 0) { go('reports'); return; }
+    S.tx.cat = Number(ds.cid);
+    S.tx.filter = 0;
+    S.tx.ym = S.home.ym || J.today();
+    go('tx');
+  },
   archJarCap: (ds) => openBucketCapDialog(Number(ds.i)),
   archJarAdd: (ds) => openAdd(ds.m || 'expense'),
   archPulseSel: (ds) => { S.arch.pulseSel = Number(ds.i); render(); },

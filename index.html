@@ -22,8 +22,12 @@
   // pick the theme, layout architecture and glass clarity before first paint so there is no flash
   (function () {
     // keep in step with SKINS and ARCHS in js/theme.js
-    var dark = { 'dark': 1, 'glass-night': 1, 'glass-graphite': 1, 'crystal-sapphire-depth': 1 };
+    var dark = {
+      'dark': 1, 'glass-night': 1, 'glass-graphite': 1, 'crystal-sapphire-depth': 1,
+      'crystal-graphite-steel': 1, 'crystal-nordic-slate': 1, 'crystal-monochrome-platinum': 1
+    };
     var known = [
+      'crystal-graphite-steel', 'crystal-nordic-slate', 'crystal-monochrome-platinum',
       'crystal-ios26-pure', 'crystal-diamond-daylight', 'crystal-emerald-lagoon',
       'crystal-aurora-prism', 'crystal-sapphire-depth', 'crystal-arctic-ice',
       'light', 'dark', 'glass-night', 'glass-graphite', 'glass-snow', 'brutal', 'soft'
@@ -32,10 +36,17 @@
       'classic', 'arch-apple-wallet-stack', 'arch-chronicle-stream', 'arch-activity-rings',
       'arch-treemap-mosaic', 'arch-bento-launchpad', 'arch-envelope-buckets', 'arch-pulse-comparator'
     ];
-    var t = localStorage.getItem('theme') || 'auto';
-    if (known.indexOf(t) < 0) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'crystal-sapphire-depth' : 'crystal-ios26-pure';
-    var a = localStorage.getItem('arch') || 'classic';
-    if (archs.indexOf(a) < 0) a = 'classic';
+    try {
+      if (!localStorage.getItem('pfd_v8_bento')) {
+        localStorage.setItem('pfd_v8_bento', '1');
+        localStorage.setItem('theme', 'crystal-graphite-steel');
+        localStorage.setItem('arch', 'arch-bento-launchpad');
+      }
+    } catch (e) {}
+    var t = localStorage.getItem('theme') || 'crystal-graphite-steel';
+    if (known.indexOf(t) < 0) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'crystal-graphite-steel' : 'crystal-ios26-pure';
+    var a = localStorage.getItem('arch') || 'arch-bento-launchpad';
+    if (archs.indexOf(a) < 0) a = 'arch-bento-launchpad';
     var c = localStorage.getItem('clarity') || 'ultra';
     if (c !== 'ultra' && c !== 'silky' && c !== 'reduced') c = 'ultra';
     document.documentElement.dataset.theme = dark[t] ? 'dark' : 'light';

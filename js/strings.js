@@ -441,8 +441,20 @@ export const TEXT = {
   "Appearance"
  ],
  "appearance_sub": [
-  "۱۳ پوسته کریستالی و کلاسیک · ۸ معماری چیدمان",
-  "13 crystal & classic looks · 8 UI layouts"
+  "۱۶ پوسته کریستالی و کلاسیک · ۸ معماری چیدمان",
+  "16 crystal & classic looks · 8 UI layouts"
+ ],
+ "theme_crystal_graphite_steel": [
+  "گرافیت تیتانیومی و فولاد کبود",
+  "Crystal · Graphite Steel"
+ ],
+ "theme_crystal_nordic_slate": [
+  "آردواز نوردیک و مه نقره‌ای",
+  "Crystal · Nordic Slate"
+ ],
+ "theme_crystal_monochrome_platinum": [
+  "پلاتینیوم مونوکروم و دودی",
+  "Crystal · Smoked Platinum"
  ],
  "theme_crystal_ios26_pure": [
   "کریستال خالص iOS 26",
@@ -1249,8 +1261,8 @@ export const TEXT = {
   "Spatial 6-Window Bento"
  ],
  "arch_bento_launchpad_sub": [
-  "گرید فضایی ۶ ویجت زنده در یک قاب + نوار پرتاب یکپارچه پایین",
-  "6 live spatial glass windows in one glance + united launch bar"
+  "تاریخ زنده، مانده، موزاییک هزینه‌ها، پیشرفت وام، دارایی و طلب/بدهی",
+  "Live date, balance, expense mosaic, loan progress, assets & debts"
  ],
  "arch_envelope_buckets": [
   "ظرف‌های شیشه‌ای سطح مایع",
@@ -1371,6 +1383,34 @@ export const TEXT = {
  "bento_debts_net": [
   "خالص طلب و بدهی",
   "Net receivables"
+ ],
+ "account_balance": [
+  "مانده حساب",
+  "Account balance"
+ ],
+ "bento_cat_share": [
+  "سهم دسته‌های هزینه",
+  "Share by category"
+ ],
+ "bento_assets_title": [
+  "دارایی‌ها",
+  "Assets"
+ ],
+ "bento_debts_title": [
+  "طلب و بدهی",
+  "Debts"
+ ],
+ "bento_net_in_favor": [
+  "خالص به نفع شما",
+  "Net in your favor"
+ ],
+ "bento_net_owed": [
+  "خالص بدهی شما",
+  "Net payable"
+ ],
+ "bento_settled": [
+  "تسویه و متوازن",
+  "All settled"
  ],
  "jar_essentials": [
   "ضروری و معیشت",

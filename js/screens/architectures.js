@@ -2,11 +2,11 @@
 // plus the 1-tap Quick Look & Layout Switcher sheet and Envelope Jar Cap dialog.
 import * as D from '../db.js';
 import * as J from '../jalali.js';
-import { amount, compact, date, dayMonth, esc, fromDisplay, isFa, month, num, percent, prefs, t, toDisplay, tr, unitLabel } from '../core.js';
+import { amount, compact, date, dayMonth, esc, fromDisplay, isFa, month, num, percent, prefs, t, toDisplay, tr, unitLabel, weekday } from '../core.js';
 import { forAsset, forCategory, ic } from '../icons.js';
 import { item as marketItem } from '../market.js';
 import { ARCHS, ASSET_COLORS, BAR_COLORS, SKINS, archKey, loanColor, themeKey } from '../theme.js';
-import { catName, chip, field, hint, ring, seg, txAcc, txCat } from '../ui/kit.js';
+import { catName, chip, field, hint, pill, ring, seg, txAcc, txCat } from '../ui/kit.js';
 import { closeAll, dialogBox, push, renderLayers, sheetHead } from '../ui/layers.js';
 import { loadPrefs, render, toast } from '../ui/shell.js';
 import { S } from '../ui/state.js';
@@ -384,78 +384,160 @@ function renderTreemapMosaic(ctx) {
 }
 
 // ================================================================== #45 Spatial 6-Window Bento Launchpad
+function buildBentoMosaic(slices, total) {
+  if (!slices.length || total <= 0) {
+    return `<div class="bento-mosaic-empty">
+      <span class="muted" style="font-size:12px">${tr('no_expenses')}</span>
+      <button class="mini" data-a="addMode" data-m="expense">${ic('plus', 13, 2.1)}<span>${tr('add_expense')}</span></button>
+    </div>`;
+  }
+  const items = slices.slice(0, 5).map((s) => ({
+    s,
+    name: catName(s),
+    pct: slices.length === 1 ? 100 : Math.max(1, Math.round((s.total * 100) / total)),
+  }));
+  const tileAttr = (s) => (s.cid && s.cid > 0 ? `data-a="bentoCatGo" data-cid="${s.cid}"` : 'data-a="go" data-s="reports"');
+  const mkTile = (it, cls, big = false) => `<button class="bento-m-tile ${cls}" ${tileAttr(it.s)}>
+    <div class="row" style="width:100%;gap:4px">
+      <span class="b ell" style="font-size:${big ? 12 : 11}px">${esc(it.name)}</span>
+      ${big ? `<span class="muted num" style="font-size:10px;margin-inline-start:auto;flex-shrink:0">${compact(it.s.total)}</span>` : ''}
+    </div>
+    <div class="bento-m-pct num" style="font-size:${big ? 21 : 15}px">${percent(it.pct)}</div>
+  </button>`;
+  const mkRow = (it, cls) => `<button class="bento-m-row ${cls}" ${tileAttr(it.s)}>
+    <span class="b ell" style="font-size:11px">${esc(it.name)}</span>
+    <span class="bento-m-pct num" style="font-size:13.5px;flex-shrink:0">${percent(it.pct)}</span>
+  </button>`;
+
+  if (items.length === 1) {
+    return `<div class="bento-mosaic-wrap" style="grid-template-columns:1fr">${mkTile(items[0], 'm0', true)}</div>`;
+  }
+  if (items.length === 2) {
+    const w0 = clamp(items[0].pct, 36, 64);
+    return `<div class="bento-mosaic-wrap" style="grid-template-columns:${w0}fr ${100 - w0}fr">
+      ${mkTile(items[0], 'm0', true)}${mkTile(items[1], 'm1', true)}
+    </div>`;
+  }
+  const w0 = clamp(items[0].pct, 34, 52);
+  if (items.length === 3) {
+    return `<div class="bento-mosaic-wrap" style="grid-template-columns:${w0}fr ${100 - w0}fr">
+      ${mkTile(items[0], 'm0', true)}
+      <div class="bento-mosaic-sub">${mkTile(items[1], 'm1', false)}${mkRow(items[2], 'm2')}</div>
+    </div>`;
+  }
+  if (items.length === 4) {
+    return `<div class="bento-mosaic-wrap" style="grid-template-columns:${w0}fr ${100 - w0}fr">
+      ${mkTile(items[0], 'm0', true)}
+      <div class="bento-mosaic-sub">
+        <div class="bento-mosaic-pair" style="grid-template-columns:${Math.max(items[1].pct, 12)}fr ${Math.max(items[2].pct, 12)}fr">
+          ${mkTile(items[1], 'm1', false)}${mkTile(items[2], 'm2', false)}
+        </div>
+        ${mkRow(items[3], 'm3')}
+      </div>
+    </div>`;
+  }
+  return `<div class="bento-mosaic-wrap" style="grid-template-columns:${w0}fr ${100 - w0}fr">
+    ${mkTile(items[0], 'm0', true)}
+    <div class="bento-mosaic-sub">
+      <div class="bento-mosaic-pair" style="grid-template-columns:${Math.max(items[1].pct, 12)}fr ${Math.max(items[2].pct, 10)}fr">
+        ${mkTile(items[1], 'm1', false)}${mkTile(items[2], 'm2', false)}
+      </div>
+      <div class="bento-mosaic-pair" style="grid-template-columns:${Math.max(items[3].pct, 12)}fr ${Math.max(items[4].pct, 8)}fr">
+        ${mkRow(items[3], 'm3')}${mkRow(items[4], 'm4')}
+      </div>
+    </div>
+  </div>`;
+}
+
 function renderBentoLaunchpad(ctx) {
-  const { ty, tm, ms, me, tot, balance, lt, up } = ctx;
+  const { tot, balance, lt, slices } = ctx;
+  const todayIso = J.todayIso();
+  const liveDateText = isFa() ? `${weekday(todayIso)} ${date(todayIso, true)}` : `${weekday(todayIso)}, ${date(todayIso, true)}`;
   const assetsTotal = D.assetsTotal();
   const topAssets = D.assets().slice(0, 3);
-  const recent = D.transactions(ms, me).slice(0, 2);
+  const assetsChipText = topAssets.length
+    ? topAssets.map((a) => {
+        const m = a.market_key ? marketItem(a.market_key) : null;
+        return m ? (isFa() ? m.fa : m.en) : a.name;
+      }).join(' · ')
+    : tr('no_assets');
   const netDebt = D.debtsOutstanding('receivable') - D.debtsOutstanding('payable');
-  const savePct = tot.income > 0 ? Math.round(clamp((tot.income - tot.expense - tot.installments) / tot.income, 0, 1) * 100) : (balance > 0 ? 100 : 0);
-  const ringC = 2 * Math.PI * 20;
-  const ringOff = ringC * (1 - savePct / 100);
-  const nextInst = up[0] || null;
-  const nextDays = nextInst ? J.daysBetween(J.todayIso(), nextInst.due_date) : null;
+  const openDebtsCount = D.debts('receivable').filter((d) => d.settled < d.amount).length
+    + D.debts('payable').filter((d) => d.settled < d.amount).length;
+  const debtVal = netDebt > 0 ? `+${compact(netDebt)}` : compact(netDebt);
+  const debtSub = netDebt > 0 ? tr('bento_net_in_favor') : netDebt < 0 ? tr('bento_net_owed') : tr('bento_settled');
+  const loanFrac = lt.count > 0 ? lt.done / lt.count : 0;
 
-  return `<div class="page" style="padding-bottom:calc(96px + var(--safe-bottom))">
-    ${headerBar(tr('app_title'), month(ty, tm))}
-    <div class="arch-bento-grid rise">
-      <button class="card arch-bento-win span2 click" data-a="go" data-s="reports">
-        <div class="row" style="width:100%"><span class="muted grow" style="font-size:11.5px">${tr('month_balance')}</span>
-          <span class="pos b num" style="font-size:11px">${tr('income')} ${compact(tot.income)}</span></div>
-        <div class="row" style="width:100%;align-items:flex-end">
-          <div class="grow"><div class="b num" style="font-size:25px;letter-spacing:-.4px">${amount(balance)}</div><div class="muted" style="font-size:11px">${unitLabel()} · ${tr('expenses')} ${compact(tot.expense)}</div></div>
-          <svg viewBox="0 0 88 32" width="82" height="30" style="flex-shrink:0"><path d="M2 27 L20 21 L38 23 L58 11 L72 14 L86 4" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/></svg>
-        </div>
-      </button>
-
-      <button class="card arch-bento-win tall click" data-a="go" data-s="assets">
-        <div class="row" style="width:100%"><span class="muted grow" style="font-size:11.5px">${tr('my_assets')}</span>${ic('safe', 15, 1.8, 'muted')}</div>
-        <div class="b num" style="font-size:18px;color:var(--gold)">${compact(assetsTotal)}</div>
-        <div class="col" style="gap:5px;width:100%;margin-top:auto">
-          ${topAssets.length ? topAssets.map((a) => {
-            const m = a.market_key ? marketItem(a.market_key) : null;
-            return `<div class="row" style="font-size:10.5px;padding:4px 7px;border-radius:10px;background:var(--hero-tint)">
-              <span class="ell grow">${esc(m ? (isFa() ? m.fa : m.en) : a.name)}</span><span class="b num">${compact(a.amount)}</span></div>`;
-          }).join('') : `<div class="muted" style="font-size:10.5px">${tr('no_assets')}</div>`}
-        </div>
-      </button>
-
-      <button class="card arch-bento-win click" data-a="go" data-s="loans">
-        <span class="muted" style="font-size:11px">${tr('bento_next_due')}</span>
-        ${nextInst ? `<div class="b" style="font-size:14px;color:var(--gold)">${nextDays <= 0 ? tr('due_today') : t('days_left', num(nextDays))}</div>
-          <div class="muted ell" style="font-size:10.5px">${esc(nextInst.lender)} · ${compact(nextInst.amount - nextInst.paid)}</div>`
-          : `<div class="sb" style="font-size:12px">${tr('no_upcoming')}</div>`}
-      </button>
-
-      <button class="card arch-bento-win click" style="align-items:center" data-a="go" data-s="reports">
-        <span class="muted" style="font-size:11px;align-self:flex-start">${tr('savings_rate')}</span>
-        <svg viewBox="0 0 52 52" width="52" height="52">
-          <circle cx="26" cy="26" r="20" fill="none" stroke="var(--track)" stroke-width="5"/>
-          <circle cx="26" cy="26" r="20" fill="none" stroke="var(--pos)" stroke-width="5" stroke-linecap="round"
-            stroke-dasharray="${ringC.toFixed(1)}" stroke-dashoffset="${ringOff.toFixed(1)}" transform="rotate(-90 26 26)"/>
-          <text x="26" y="29" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="700" font-family="Vazir">${percent(savePct)}</text>
-        </svg>
-      </button>
-
-      <button class="card arch-bento-win click" data-a="go" data-s="tx">
-        <span class="muted" style="font-size:11px">${tr('bento_recent')}</span>
-        ${recent.length ? recent.map((x) => `<div class="row" style="font-size:11px;width:100%"><span class="ell grow">${esc(x.note || txCat(x) || tr(x.kind))}</span>
-          <span class="b num ${x.kind === 'income' ? 'pos' : 'neg'}">${compact(x.amount)}</span></div>`).join('')
-          : `<div class="muted" style="font-size:11px">${tr('no_tx')}</div>`}
-      </button>
-
-      <button class="card arch-bento-win click" data-a="go" data-s="debts">
-        <span class="muted" style="font-size:11px">${tr('bento_debts_net')}</span>
-        <div class="b num ${netDebt >= 0 ? 'pos' : 'neg'}" style="font-size:17px">${amount(netDebt, { signed: true })}</div>
-        <span class="muted" style="font-size:10px">${tr('debts')}</span>
-      </button>
+  return `<div class="page">
+    <div class="arch-bar rise">
+      <div class="grow"><div class="arch-title ell">${tr('app_title')}</div></div>
+      ${ring('layers', 'openStyleSheet')}${ring('bell', 'go', 'data-s="loans"')}
     </div>
+    <div class="arch-bento-grid rise">
+      <button class="card arch-bento-win arch-bento-date span2 click" data-bento="today" data-a="go" data-s="loanplan">
+        <span data-bento-today="1" class="b" style="font-size:15px;letter-spacing:-.1px">${esc(liveDateText)}</span>
+      </button>
 
-    <div class="arch-bento-dock">
-      <button class="act prominent" data-a="addMode" data-m="expense">${ic('minus', 15, 2.2)}<span>${tr('expense')}</span></button>
-      <button class="act" data-a="addMode" data-m="income">${ic('plus', 15, 2.1)}<span>${tr('income')}</span></button>
-      <button class="icon-orb" data-a="go" data-s="tx" aria-label="${tr('nav_tx')}">${ic('receipt', 19, 1.9)}</button>
-      <button class="icon-orb" data-a="go" data-s="more" aria-label="${tr('nav_more')}">${ic('more', 19, 1.9)}</button>
+      <button class="card arch-bento-win span2 click" data-bento="balance" data-a="go" data-s="reports">
+        <div class="arch-bento-bal">
+          <div class="col" style="gap:4px;min-width:0">
+            <span class="b" style="font-size:13px">${tr('account_balance')}</span>
+            <div class="bento-flow-stack">
+              <div class="bento-flow-row">
+                <span class="bento-flow-dot" style="background:var(--pos)"></span>
+                <span class="muted">${tr('income')}:</span>
+                <span class="num pos b">${amount(tot.income)}</span>
+              </div>
+              <div class="bento-flow-row">
+                <span class="bento-flow-dot" style="background:var(--neg)"></span>
+                <span class="muted">${tr('expenses')}:</span>
+                <span class="num neg b">${amount(tot.expense)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="bento-bal-end">
+            <div class="b num" style="font-size:24px;letter-spacing:-.4px;line-height:1.1" data-count="${balance}" data-key="net">${amount(S.counts.net ?? balance)}</div>
+            <div class="muted" style="font-size:11px;margin-top:3px">${unitLabel()}</div>
+          </div>
+        </div>
+      </button>
+
+      <div class="card arch-bento-win span2" data-bento="mosaic">
+        <div class="row" style="width:100%">
+          <span class="b" style="font-size:12.5px">${tr('bento_recent')}</span>
+          <span class="muted" style="font-size:10.5px;margin-inline-start:auto">${tr('bento_cat_share')}</span>
+        </div>
+        ${buildBentoMosaic(slices, tot.expense)}
+      </div>
+
+      <button class="card arch-bento-win arch-bento-loan span2 click" data-bento="loans" data-a="go" data-s="loans">
+        <div class="arch-bento-loan-head">
+          <div class="col" style="gap:3px;min-width:0">
+            <span class="b" style="font-size:13px">${tr('loan_debt')}</span>
+            <span class="muted ell" style="font-size:11px">${lt.count === 0 ? tr('no_loans') : t('paid_of', num(lt.done), num(lt.count))}</span>
+          </div>
+          <span class="b num" style="font-size:18px;line-height:1.1;flex-shrink:0">${compact(lt.remaining)}</span>
+        </div>
+        ${pill(loanFrac, true)}
+      </button>
+
+      <button class="card arch-bento-win click" data-bento="assets" data-a="go" data-s="assets">
+        <div class="row" style="width:100%">
+          <span class="muted grow ell" style="font-size:11.5px">${tr('bento_assets_title')}</span>
+          ${ic('safe', 14, 1.8, 'muted')}
+        </div>
+        <div class="b num" style="font-size:19px;color:var(--gold)">${compact(assetsTotal)}</div>
+        <div class="bento-chip">${esc(assetsChipText)}</div>
+      </button>
+
+      <button class="card arch-bento-win click" data-bento="debts" data-a="go" data-s="debts">
+        <div class="row" style="width:100%">
+          <span class="muted grow ell" style="font-size:11.5px">${tr('bento_debts_title')}</span>
+          <span class="muted num" style="font-size:10.5px;flex-shrink:0">${t('tx_count_short', num(openDebtsCount))}</span>
+        </div>
+        <div class="b num ${netDebt >= 0 ? 'pos' : 'neg'}" style="font-size:19px">${debtVal}</div>
+        <div class="bento-chip">${esc(debtSub)}</div>
+      </button>
     </div>
   </div>`;
 }

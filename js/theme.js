@@ -4,6 +4,12 @@
 /** The looks the user can pick (css/skins.css & css/crystal.css). `dark` picks the dark base palette,
  *  `bar` is the browser / status bar colour, `pv` the picker preview: [page, headline card, card, accent]. */
 export const SKINS = [
+  { id: 'crystal-graphite-steel', code: '#45·1', crystal: true, dark: true, bar: '#12161D', navMode: 'center', heroMode: 'tiles', expMode: 'hbars',
+    pv: ['linear-gradient(160deg,#2c3139,#12161d 68%)', 'rgba(255,255,255,.17)', 'rgba(255,255,255,.11)', '#5E7595'] },
+  { id: 'crystal-nordic-slate', code: '#45·2', crystal: true, dark: true, bar: '#141C26', navMode: 'center', heroMode: 'tiles', expMode: 'hbars',
+    pv: ['linear-gradient(160deg,#313b48,#141c26 68%)', 'rgba(255,255,255,.18)', 'rgba(255,255,255,.12)', '#637B9B'] },
+  { id: 'crystal-monochrome-platinum', code: '#45·3', crystal: true, dark: true, bar: '#181818', navMode: 'center', heroMode: 'tiles', expMode: 'hbars',
+    pv: ['linear-gradient(160deg,#3d3d3c,#141413 68%)', 'rgba(255,255,255,.18)', 'rgba(255,255,255,.12)', '#727881'] },
   { id: 'crystal-ios26-pure', code: '#53', crystal: true, dark: false, bar: '#DCEEFF', navMode: 'split', heroMode: 'donut', expMode: 'tubes',
     pv: ['linear-gradient(155deg,#bfe2ff,#eaf5ff 55%,#d4e7ff)', 'rgba(255,255,255,.54)', 'rgba(255,255,255,.40)', '#0284C7'] },
   { id: 'crystal-diamond-daylight', code: '#54', crystal: true, dark: false, bar: '#E8EFFB', navMode: 'center', heroMode: 'tiles', expMode: 'ribbon', twinStrip: 'assets',
@@ -32,7 +38,7 @@ export const ARCHS = [
   { id: 'arch-chronicle-stream', code: '#39', icon: 'list', customNav: false },
   { id: 'arch-activity-rings', code: '#41', icon: 'chart', customNav: false },
   { id: 'arch-treemap-mosaic', code: '#44', icon: 'other', customNav: false },
-  { id: 'arch-bento-launchpad', code: '#45', icon: 'layers', customNav: true },
+  { id: 'arch-bento-launchpad', code: '#45', icon: 'layers', customNav: false },
   { id: 'arch-envelope-buckets', code: '#49', icon: 'safe', customNav: false },
   { id: 'arch-pulse-comparator', code: '#52', icon: 'up', customNav: false },
 ];
@@ -40,9 +46,16 @@ export const ARCHS = [
 export const themeKey = (id) => 'theme_' + id.replace(/-/g, '_');
 export const archKey = (id) => (id === 'classic' ? 'arch_classic' : id.replace(/-/g, '_'));
 
-/** The saved choice ('auto' follows the phone between Crystal Pure & Crystal Sapphire). */
+const SKIN_ALIAS = {
+  'bento-graphite-steel': 'crystal-graphite-steel',
+  'bento-nordic-slate': 'crystal-nordic-slate',
+  'bento-monochrome-platinum': 'crystal-monochrome-platinum',
+};
+
+/** The saved choice ('auto' follows the phone between Crystal Pure & Crystal Graphite Steel). */
 export function resolveSkin(saved, sysDark) {
-  return SKINS.find((s) => s.id === saved) || SKINS.find((s) => s.id === (sysDark ? 'crystal-sapphire-depth' : 'crystal-ios26-pure'));
+  const id = SKIN_ALIAS[saved] || saved;
+  return SKINS.find((s) => s.id === id) || SKINS.find((s) => s.id === (sysDark ? 'crystal-graphite-steel' : 'crystal-ios26-pure'));
 }
 export function resolveArch(saved) {
   return ARCHS.find((a) => a.id === saved) || ARCHS[0];

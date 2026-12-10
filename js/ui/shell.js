@@ -1,6 +1,7 @@
 // App shell: preferences and theme, rendering the current screen, bottom navigation, toasts.
 import * as D from '../db.js';
-import { amount, isFa, prefs, tr } from '../core.js';
+import * as J from '../jalali.js';
+import { amount, date, isFa, prefs, tr, weekday } from '../core.js';
 import { ic } from '../icons.js';
 import { renderLock } from '../features/lock.js';
 import { startAutoRefresh, stopAutoRefresh } from '../market.js';
@@ -15,8 +16,8 @@ export function loadPrefs() {
   prefs.unit = s.unit || 'toman';
   prefs.faDigits = (s.fa_digits ?? '1') === '1';
   prefs.reminderDays = Number(s.reminder_days) || 3;
-  prefs.theme = localStorage.getItem('theme') || 'auto';
-  prefs.arch = resolveArch(localStorage.getItem('arch') || 'classic').id;
+  prefs.theme = localStorage.getItem('theme') || 'crystal-graphite-steel';
+  prefs.arch = resolveArch(localStorage.getItem('arch') || 'arch-bento-launchpad').id;
   const savedClarity = localStorage.getItem('clarity') || 'ultra';
   prefs.clarity = (savedClarity === 'silky' || savedClarity === 'reduced') ? savedClarity : 'ultra';
   document.documentElement.lang = prefs.lang;
@@ -60,6 +61,19 @@ if (typeof document !== 'undefined') {
     card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
     card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
   }, { passive: true });
+}
+
+// Keep #45 Bento top live date synced across midnight or tab resume without full re-render
+function syncLiveToday() {
+  const el = document.querySelector('[data-bento-today]');
+  if (!el) return;
+  const iso = J.todayIso();
+  el.textContent = isFa() ? `${weekday(iso)} ${date(iso, true)}` : `${weekday(iso)}, ${date(iso, true)}`;
+}
+if (typeof document !== 'undefined' && typeof window !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncLiveToday(); });
+  const dayTimer = setInterval(syncLiveToday, 60000);
+  dayTimer.unref?.();
 }
 
 // ================================================================== render
