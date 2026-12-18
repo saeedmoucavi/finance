@@ -48,6 +48,10 @@ export const A = {
     const x = D.transactions('0000-01-01', '9999-12-31').find((r) => r.id === Number(ds.id));
     if (x) openAdd(x.kind, x);
   },
+  delSw(ds) {
+    if (swiped) return;
+    confirmDialog(tr('delete_sw_q'), '', tr('delete'), () => { D.deleteSavingsWithdrawal(Number(ds.id)); render(); toast(tr('deleted')); });
+  },
   // loans
   loanNew: () => openLoan(),
   loanToggle: (ds) => { S.loans.open = S.loans.open === Number(ds.id) ? null : Number(ds.id); render(); },
@@ -201,7 +205,11 @@ document.addEventListener('touchend', () => {
   setTimeout(() => { swiped = false; }, 350);
   if (Math.abs(dx) > 110) {
     const id = Number(item.dataset.swipe);
-    confirmDialog(tr('delete_tx_q'), '', tr('delete'), () => { D.deleteTransaction(id); render(); toast(tr('deleted')); });
+    if (item.dataset.swipeKind === 'sw') {
+      confirmDialog(tr('delete_sw_q'), '', tr('delete'), () => { D.deleteSavingsWithdrawal(id); render(); toast(tr('deleted')); });
+    } else {
+      confirmDialog(tr('delete_tx_q'), '', tr('delete'), () => { D.deleteTransaction(id); render(); toast(tr('deleted')); });
+    }
   }
 });
 

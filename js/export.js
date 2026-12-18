@@ -20,6 +20,7 @@ export function reportData(start, end, label) {
     expenseCats: D.breakdown(start, end, 'expense'),
     incomeCats: D.breakdown(start, end, 'income'),
     txs: D.transactions(start, end).reverse(),
+    savingsWithdrawals: D.savingsWithdrawals(start, end).reverse(),
     installments: D.dueInstallments(start, end),
     loans: D.loans(),
   };
@@ -127,7 +128,7 @@ export function excel(r) {
   const s1 = sheet(tr('x_summary'), [34, 22]);
   s1.row([tr('report_title')], 4).row([tr('period'), r.label]).row([tr('unit'), unitLabel()]).row([])
     .row([tr('item'), tr('amount')], 1)
-    .row([tr('income'), n(r.totals.income)]).row([tr('expenses'), n(r.totals.expense)])
+    .row([tr('income'), n(r.totals.income)]).row([tr('savings_withdrawal'), n(r.totals.savingsWithdrawal)]).row([tr('expenses'), n(r.totals.expense)])
     .row([tr('installments_paid'), n(r.totals.paid)]).row([tr('installments_due'), n(r.totals.due)]).row([tr('balance'), n(r.totals.net)]).row([])
     .row([tr('position'), tr('amount')], 1)
     .row([tr('assets_total'), n(r.assets)]).row([tr('final_total'), n(r.final)]).row([tr('receivables'), n(r.receivable)])
@@ -145,6 +146,7 @@ export function excel(r) {
   const s3 = sheet(tr('x_transactions'), [13, 10, 24, 16, 18, 34]);
   s3.row([tr('date'), tr('type'), tr('category'), tr('method'), tr('amount'), tr('note')], 1);
   r.txs.forEach((x) => s3.row([jd(x.date), tr(x.kind), txCat(x), txAcc(x), n(x.amount), x.note]));
+  r.savingsWithdrawals.forEach((s) => s3.row([jd(s.date), tr('savings_withdrawal'), tr('savings_withdrawal'), txAcc(s), n(s.amount), s.note]));
   sheets.push(s3);
 
   const s4 = sheet(tr('x_installments'), [22, 8, 13, 18, 18, 13, 14]);
@@ -195,7 +197,7 @@ export function calendar() {
 // ------------------------------------------------------------------ printable report
 export function reportHtml(r) {
   const kv = [
-    [tr('income'), r.totals.income], [tr('expenses'), r.totals.expense], [tr('installments_paid'), r.totals.paid], [tr('installments_due'), r.totals.due],
+    [tr('income'), r.totals.income], [tr('savings_withdrawal'), r.totals.savingsWithdrawal], [tr('expenses'), r.totals.expense], [tr('installments_paid'), r.totals.paid], [tr('installments_due'), r.totals.due],
     [tr('balance'), r.totals.net], [tr('assets_total'), r.assets], [tr('final_total'), r.final],
     [tr('receivables'), r.receivable], [tr('payables'), r.payable], [tr('loan_debt'), r.loanDebt], [tr('net_worth'), r.netWorth],
   ];
@@ -208,9 +210,10 @@ export function reportHtml(r) {
       <td><div class="rbar" style="width:${(c.total / max) * 100}%;background:${esc(c.color || '#BFC9CA')}"></div></td>
       <td style="width:22%"><b>${amount(c.total)}</b> ${percent(Math.round((c.total * 100) / total))}</td></tr>`).join('')}</table>`;
   }
-  if (r.txs.length) {
+  if (r.txs.length || r.savingsWithdrawals.length) {
     h += `<h3>${tr('x_transactions')}</h3><table><tr><th>${tr('date')}</th><th>${tr('type')}</th><th>${tr('category')}</th><th>${tr('method')}</th><th>${tr('amount')}</th><th>${tr('note')}</th></tr>`;
-    h += r.txs.map((x) => `<tr><td>${date(x.date, false)}</td><td>${tr(x.kind)}</td><td>${esc(txCat(x))}</td><td>${esc(txAcc(x))}</td><td>${amount(x.amount)}</td><td>${esc(x.note)}</td></tr>`).join('') + '</table>';
+    h += r.txs.map((x) => `<tr><td>${date(x.date, false)}</td><td>${tr(x.kind)}</td><td>${esc(txCat(x))}</td><td>${esc(txAcc(x))}</td><td>${amount(x.amount)}</td><td>${esc(x.note)}</td></tr>`).join('')
+      + r.savingsWithdrawals.map((s) => `<tr><td>${date(s.date, false)}</td><td>${tr('savings_withdrawal')}</td><td>${tr('savings_withdrawal')}</td><td>${esc(txAcc(s))}</td><td>${amount(s.amount)}</td><td>${esc(s.note)}</td></tr>`).join('') + '</table>';
   }
   if (r.installments.length) {
     h += `<h3>${tr('x_installments')}</h3><table><tr><th>${tr('lender')}</th><th>${tr('number')}</th><th>${tr('due_date')}</th><th>${tr('amount')}</th><th>${tr('paid_amount')}</th><th>${tr('status')}</th></tr>`;

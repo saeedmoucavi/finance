@@ -1519,5 +1519,13 @@ export const TEXT = {
  "converted_toast": [
   "%s به مانده حساب اضافه شد",
   "%s added to account balance"
+ ],
+ "savings_withdrawal": [
+  "برداشت از پس‌انداز",
+  "Savings withdrawal"
+ ],
+ "delete_sw_q": [
+  "این برداشت از پس‌انداز حذف شود؟",
+  "Delete this savings withdrawal?"
  ]
 };

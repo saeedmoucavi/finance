@@ -99,16 +99,17 @@ function classicDonutHero(balance, carry, tot) {
       <div class="grow col">
         <div class="big num" data-count="${balance}" data-key="net">${amount(S.counts.net ?? 0)}</div>
         <div class="lbl" style="margin-bottom:10px">${unitLabel()}</div>
-        <div class="col" style="gap:6px">${legend('#C7CED6', tr('from_last_month'), amount(carry))}${legend(FLOW.income, tr('income'), amount(tot.income))}${legend(FLOW.expense, tr('expenses'), amount(tot.expense))}${legend(FLOW.installments, tr('installments'), amount(tot.installments))}</div>
+        <div class="col" style="gap:6px">${legend('#C7CED6', tr('from_last_month'), amount(carry))}${legend(FLOW.income, tr('income'), amount(tot.income))}${legend(FLOW.savingsWithdrawal, tr('savings_withdrawal'), amount(tot.savingsWithdrawal))}${legend(FLOW.expense, tr('expenses'), amount(tot.expense))}${legend(FLOW.installments, tr('installments'), amount(tot.installments))}</div>
       </div>
-      ${donut([tot.income, tot.expense, tot.installments], [FLOW.income, FLOW.expense, FLOW.installments], 118, 14, 'var(--hero-tint)', `<span class="lbl" style="font-size:11px">${tr('this_month')}</span>`)}
+      ${donut([tot.income, tot.savingsWithdrawal, tot.expense, tot.installments], [FLOW.income, FLOW.savingsWithdrawal, FLOW.expense, FLOW.installments], 118, 14, 'var(--hero-tint)', `<span class="lbl" style="font-size:11px">${tr('this_month')}</span>`)}
     </div>
   </div>`;
 }
 
 function crystalHero(meta, balance, carry, tot, ms, me) {
   const tile = (label, value, cls = '') => `<div class="bal-tile"><span class="k">${label}</span><span class="v num ${cls}">${value}</span></div>`;
-  const tiles4 = `<div class="bal-tiles">${tile(tr('from_last_month'), amount(carry))}${tile(tr('income'), amount(tot.income), 'pos')}${tile(tr('expenses'), amount(tot.expense), 'neg')}${tile(tr('installments'), amount(tot.installments), 'gold')}</div>`;
+  const swTile = `<div class="bal-tile" style="grid-column:span 2;flex-direction:row;align-items:center;justify-content:space-between"><span class="k">${tr('savings_withdrawal')}</span><span class="v num" style="color:${FLOW.savingsWithdrawal}">${amount(tot.savingsWithdrawal)}</span></div>`;
+  const tiles4 = `<div class="bal-tiles">${tile(tr('from_last_month'), amount(carry))}${tile(tr('income'), amount(tot.income), 'pos')}${tile(tr('expenses'), amount(tot.expense), 'neg')}${tile(tr('installments'), amount(tot.installments), 'gold')}${swTile}</div>`;
 
   // #53 Pure iOS 26: classic donut balance card in wet optical crystal
   if (meta.heroMode === 'donut') return classicDonutHero(balance, carry, tot);
@@ -124,9 +125,9 @@ function crystalHero(meta, balance, carry, tot, ms, me) {
           <div class="grow col">
             <div class="big num" data-count="${balance}" data-key="net">${amount(S.counts.net ?? 0)}</div>
             <div class="lbl" style="margin-bottom:8px">${unitLabel()}</div>
-            <div class="col" style="gap:5px">${legend('#94A3B8', tr('from_last_month'), amount(carry))}${legend(FLOW.income, tr('income'), amount(tot.income))}${legend(FLOW.expense, tr('expenses'), amount(tot.expense))}${legend(FLOW.installments, tr('installments'), amount(tot.installments))}</div>
+            <div class="col" style="gap:5px">${legend('#94A3B8', tr('from_last_month'), amount(carry))}${legend(FLOW.income, tr('income'), amount(tot.income))}${legend(FLOW.savingsWithdrawal, tr('savings_withdrawal'), amount(tot.savingsWithdrawal))}${legend(FLOW.expense, tr('expenses'), amount(tot.expense))}${legend(FLOW.installments, tr('installments'), amount(tot.installments))}</div>
           </div>
-          ${donut([tot.income, tot.expense, tot.installments], [FLOW.income, FLOW.expense, FLOW.installments], 112, 13, 'var(--hero-tint)', `<span class="lbl" style="font-size:11px">${tr('this_month')}</span>`)}
+          ${donut([tot.income, tot.savingsWithdrawal, tot.expense, tot.installments], [FLOW.income, FLOW.savingsWithdrawal, FLOW.expense, FLOW.installments], 112, 13, 'var(--hero-tint)', `<span class="lbl" style="font-size:11px">${tr('this_month')}</span>`)}
         </div>`
         : `<div class="bal-line"><span class="bal-unit">${unitLabel()}</span><span class="bal-big num" data-count="${balance}" data-key="net">${amount(S.counts.net ?? 0)}</span></div>${tiles4}`}
     </div>`;
@@ -146,10 +147,13 @@ function crystalHero(meta, balance, carry, tot, ms, me) {
 
   // #56 Sapphire Depth: glowing 30-day cumulative balance sparkline inside hero
   if (meta.heroMode === 'spark') {
-    const txs = D.transactions(ms, me).slice().reverse();
+    const flow = [
+      ...D.transactions(ms, me).map((x) => ({ date: x.date, id: x.id, amt: x.kind === 'income' ? x.amount : -x.amount })),
+      ...D.savingsWithdrawals(ms, me).map((s) => ({ date: s.date, id: s.id, amt: s.amount })),
+    ].sort((a, b) => (a.date === b.date ? a.id - b.id : a.date < b.date ? -1 : 1));
     let run = carry;
     const pts = [run];
-    for (const x of txs) { run += x.kind === 'income' ? x.amount : -x.amount; pts.push(run); }
+    for (const x of flow) { run += x.amt; pts.push(run); }
     if (pts.length < 2) pts.push(balance);
     const min = Math.min(...pts);
     const max = Math.max(...pts);
@@ -253,7 +257,7 @@ function balanceCard(balance, carry, tot) {
   return `<div class="hero bal click rise" style="animation-delay:.05s" data-a="go" data-s="reports">
     <div class="row"><span class="lbl grow">${tr('month_balance')}</span><span class="bal-since">${tr('balance_since')}</span></div>
     <div class="bal-line"><span class="bal-unit">${unitLabel()}</span><span class="bal-big num" data-count="${balance}" data-key="net">${amount(S.counts.net ?? 0)}</span></div>
-    <div class="bal-tiles">${tile(tr('from_last_month'), amount(carry))}${tile(tr('income'), amount(tot.income), 'pos')}${tile(tr('expenses'), amount(tot.expense), 'neg')}${tile(tr('installments'), amount(tot.installments), 'gold')}</div>
+    <div class="bal-tiles">${tile(tr('from_last_month'), amount(carry))}${tile(tr('income'), amount(tot.income), 'pos')}${tile(tr('expenses'), amount(tot.expense), 'neg')}${tile(tr('installments'), amount(tot.installments), 'gold')}<div class="bal-tile" style="grid-column:span 2;flex-direction:row;align-items:center;justify-content:space-between"><span class="k">${tr('savings_withdrawal')}</span><span class="v num" style="color:${FLOW.savingsWithdrawal}">${amount(tot.savingsWithdrawal)}</span></div></div>
   </div>`;
 }
 

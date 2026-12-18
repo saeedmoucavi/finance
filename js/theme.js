@@ -62,7 +62,7 @@ export function resolveArch(saved) {
 }
 
 /** Donut / legend colours shared with the desktop dashboard. */
-export const FLOW = { income: '#4FCBA4', expense: '#F08A7E', installments: '#E3C06A' };
+export const FLOW = { income: '#4FCBA4', savingsWithdrawal: '#7FA7E0', expense: '#F08A7E', installments: '#E3C06A' };
 /** Category bars, by rank. */
 export const BAR_COLORS = ['#F08A7E', '#E3C06A', '#7FA7E0', '#4FCBA4', '#B39DDB', '#9AA3AE'];
 /** Loan marks (light rim / dark body), picked by loan id as in the other apps. */

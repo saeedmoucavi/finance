@@ -3,6 +3,7 @@ import * as D from '../db.js';
 import * as J from '../jalali.js';
 import { amount, compact, dayMonth, esc, month, num, t, toLatin, tr, weekday } from '../core.js';
 import { forCategory, ic } from '../icons.js';
+import { FLOW, alpha } from '../theme.js';
 import { chip, hint, kindColors, ring, rtl, seg, topbar, txAcc, txCat } from '../ui/kit.js';
 import { S } from '../ui/state.js';
 
@@ -12,12 +13,17 @@ export const transactionsScreen = () => {
   const [start, end] = J.monthRange(st.ym[0], st.ym[1]);
   const kind = st.filter === 1 ? 'expense' : st.filter === 2 ? 'income' : null;
   let entries = D.transactions(start, end, kind, st.cat).map((x) => ({ date: x.date, key: 't' + x.id, tx: x }));
+  if (st.filter === 0 && !st.cat) entries = entries.concat(D.savingsWithdrawals(start, end).map((s) => ({ date: s.date, key: 's' + s.id, sw: s })));
   if (st.filter !== 2 && !st.cat) entries = entries.concat(D.paidInstallments(start, end).map((i) => ({ date: i.paid_date, key: 'i' + i.id, inst: i })));
   entries.sort((a, b) => (a.date === b.date ? (a.key < b.key ? 1 : -1) : a.date < b.date ? 1 : -1));
   const q = st.q.trim();
   if (q) {
     const ql = toLatin(q);
-    entries = entries.filter((e) => (e.tx ? (e.tx.note.includes(q) || txCat(e.tx).includes(q) || String(e.tx.amount).includes(ql)) : e.inst.lender.includes(q)));
+    entries = entries.filter((e) => (e.tx
+      ? (e.tx.note.includes(q) || txCat(e.tx).includes(q) || String(e.tx.amount).includes(ql))
+      : e.sw
+        ? (e.sw.note.includes(q) || tr('savings_withdrawal').includes(q) || String(e.sw.amount).includes(ql))
+        : e.inst.lender.includes(q)));
   }
   const tot = D.totals(start, end);
   const today = J.todayIso();
@@ -41,7 +47,7 @@ export const transactionsScreen = () => {
   ${groups.map((g) => {
     const label = (g.date === today ? tr('today') : g.date === J.shiftIso(today, -1) ? tr('yesterday') : weekday(g.date)) + ' · ' + dayMonth(g.date);
     return `<div class="day">${label}</div><div class="card" style="padding:4px 6px">${g.items.map((e, i) =>
-      (i ? '<div class="divider" style="margin:0 10px"></div>' : '') + (e.tx ? txRow(e.tx) : instPaidRow(e.inst))).join('')}</div>`;
+      (i ? '<div class="divider" style="margin:0 10px"></div>' : '') + (e.tx ? txRow(e.tx) : e.sw ? swRow(e.sw) : instPaidRow(e.inst))).join('')}</div>`;
   }).join('')}
   ${groups.length ? `<div class="hint" style="padding:4px 0;font-size:11px">${tr('swipe_hint')}</div>` : ''}
 </div>`;
@@ -56,6 +62,15 @@ export function txRow(x) {
       ${chip(forCategory(x.cfa || '', x.cen || '', x.kind), bg, ink, 36)}
       <div class="grow"><div class="title ell">${esc(txCat(x)) || tr('uncategorized')}</div>${sub ? `<div class="sub ell">${sub}</div>` : ''}</div>
       <span class="b ${x.kind === 'income' ? 'pos' : 'neg'}" style="font-size:13.5px">${amount(signed, { signed: true })}</span></div></div>`;
+}
+
+export function swRow(s) {
+  const sub = [txAcc(s), s.note].filter(Boolean).map(esc).join(' · ');
+  return `<div class="swipe"><div class="under">${ic('trash', 20)}${ic('trash', 20)}</div>
+    <div class="item click" data-a="delSw" data-id="${s.id}" data-swipe="${s.id}" data-swipe-kind="sw">
+      ${chip('swap', alpha(FLOW.savingsWithdrawal, S.dark ? 0.22 : 0.16), FLOW.savingsWithdrawal, 36)}
+      <div class="grow"><div class="title ell">${tr('savings_withdrawal')}</div>${sub ? `<div class="sub ell">${sub}</div>` : ''}</div>
+      <span class="b" style="font-size:13.5px;color:${FLOW.savingsWithdrawal}">${amount(s.amount, { signed: true })}</span></div></div>`;
 }
 
 export function instPaidRow(i) {

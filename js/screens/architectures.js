@@ -5,7 +5,7 @@ import * as J from '../jalali.js';
 import { amount, compact, date, dayMonth, esc, fromDisplay, isFa, month, num, percent, prefs, t, toDisplay, tr, unitLabel, weekday } from '../core.js';
 import { forAsset, forCategory, ic } from '../icons.js';
 import { item as marketItem } from '../market.js';
-import { ARCHS, ASSET_COLORS, BAR_COLORS, SKINS, archKey, loanColor, themeKey } from '../theme.js';
+import { ARCHS, ASSET_COLORS, BAR_COLORS, FLOW, SKINS, alpha, archKey, loanColor, themeKey } from '../theme.js';
 import { catName, chip, field, hint, pill, ring, seg, txAcc, txCat } from '../ui/kit.js';
 import { closeAll, dialogBox, push, renderLayers, sheetHead } from '../ui/layers.js';
 import { loadPrefs, render, toast } from '../ui/shell.js';
@@ -95,6 +95,7 @@ function renderWalletStack(ctx) {
       <div class="card col rise" style="gap:8px;padding:14px">
         <div class="b" style="font-size:13.5px">${month(ty, tm)}</div>
         <div class="row"><span class="muted grow">${tr('income')}</span><span class="b pos num">${amount(tot.income, { signed: true })}</span></div>
+        <div class="row"><span class="muted grow">${tr('savings_withdrawal')}</span><span class="b num" style="color:${FLOW.savingsWithdrawal}">${amount(tot.savingsWithdrawal, { signed: true })}</span></div>
         <div class="row"><span class="muted grow">${tr('expenses')}</span><span class="b neg num">${amount(-tot.expense)}</span></div>
         <div class="row"><span class="muted grow">${tr('installments')}</span><span class="b num" style="color:var(--gold)">${amount(tot.installments)}</span></div>
         <div class="divider"></div>
@@ -139,8 +140,20 @@ function renderWalletStack(ctx) {
 
   let detailRows = '';
   if (front === 0) {
-    const txs = D.transactions(ms, me).slice(0, 5);
-    detailRows = txs.length ? txs.map((x) => {
+    const recent = [
+      ...D.transactions(ms, me).map((x) => ({ date: x.date, key: 't' + x.id, tx: x })),
+      ...D.savingsWithdrawals(ms, me).map((s) => ({ date: s.date, key: 's' + s.id, sw: s })),
+    ].sort((a, b) => (a.date === b.date ? (a.key < b.key ? 1 : -1) : a.date < b.date ? 1 : -1)).slice(0, 5);
+    detailRows = recent.length ? recent.map((item_) => {
+      if (item_.sw) {
+        const s = item_.sw;
+        return `<div class="row click" style="padding:7px 0" data-a="delSw" data-id="${s.id}">
+          ${chip('swap', alpha(FLOW.savingsWithdrawal, S.dark ? 0.22 : 0.16), FLOW.savingsWithdrawal, 32, 15)}
+          <div class="grow"><div class="sb ell" style="font-size:13px">${tr('savings_withdrawal')}</div>
+            <div class="muted ell" style="font-size:11px">${dayMonth(s.date)}${s.note ? ' · ' + esc(s.note) : ''}</div></div>
+          <span class="b num" style="font-size:13px;color:${FLOW.savingsWithdrawal}">${amount(s.amount, { signed: true })}</span></div>`;
+      }
+      const x = item_.tx;
       const icon = forCategory(x.cfa || '', x.cen || '', x.kind);
       const isInc = x.kind === 'income';
       return `<div class="row click" style="padding:7px 0" data-a="editTx" data-id="${x.id}">
@@ -222,7 +235,14 @@ function renderChronicle(ctx) {
     title: `${i.lender} (${tr('plan_done')})`, sub: dayMonth(i.paid_date || i.due_date),
     val: amount(-i.paid), cls: 'neg', dot: 'var(--gold)', a: 'pay', attrs: `data-id="${i.id}"`,
   }));
-  const pastAll = [...txs, ...paidInst].sort((a, b) => (a.sort < b.sort ? 1 : -1));
+  const swPast = D.savingsWithdrawals(ms, me).slice(0, 6).map((s) => ({
+    kind: 'savings', sort: s.date,
+    title: tr('savings_withdrawal'),
+    sub: `${dayMonth(s.date)}${s.note ? ' · ' + s.note : ''}`,
+    val: amount(s.amount, { signed: true }), cls: '', dot: FLOW.savingsWithdrawal,
+    a: 'delSw', attrs: `data-id="${s.id}"`,
+  }));
+  const pastAll = [...txs, ...swPast, ...paidInst].sort((a, b) => (a.sort < b.sort ? 1 : -1));
 
   const showFuture = filter === 'all' || filter === 'future';
   const shownFuture = showFuture ? futureAll : [];
@@ -489,6 +509,11 @@ function renderBentoLaunchpad(ctx) {
                 <span class="num pos b">${amount(tot.income)}</span>
               </div>
               <div class="bento-flow-row">
+                <span class="bento-flow-dot" style="background:${FLOW.savingsWithdrawal}"></span>
+                <span class="muted">${tr('savings_withdrawal')}:</span>
+                <span class="num b" style="color:${FLOW.savingsWithdrawal}">${amount(tot.savingsWithdrawal)}</span>
+              </div>
+              <div class="bento-flow-row">
                 <span class="bento-flow-dot" style="background:var(--neg)"></span>
                 <span class="muted">${tr('expenses')}:</span>
                 <span class="num neg b">${amount(tot.expense)}</span>
@@ -548,7 +573,7 @@ function renderEnvelopeBuckets(ctx) {
   const rtot = D.reportTotals(ms, me);
   const allExp = D.breakdown(ms, me, 'expense');
   const caps = loadBucketCaps();
-  const baseResources = Math.max(tot.income, balance, tot.expense + rtot.installments, 1);
+  const baseResources = Math.max(tot.income + tot.savingsWithdrawal, balance, tot.expense + rtot.installments, 1);
 
   let essentials = 0;
   let personal = 0;
@@ -575,6 +600,7 @@ function renderEnvelopeBuckets(ctx) {
       </div>
       <div class="col" style="align-items:flex-end;font-size:11px">
         <span class="pos num">${tr('income')} ${compact(tot.income)}</span>
+        ${tot.savingsWithdrawal > 0 ? `<span class="num" style="color:${FLOW.savingsWithdrawal}">${tr('savings_withdrawal')} ${compact(tot.savingsWithdrawal)}</span>` : ''}
         <span class="neg num">${tr('expenses')} ${compact(tot.expense)}</span>
       </div>
     </div>

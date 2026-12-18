@@ -158,12 +158,16 @@ CREATE TABLE IF NOT EXISTS prices (market_key TEXT PRIMARY KEY, title TEXT NOT N
   change_pct REAL NOT NULL DEFAULT 0, updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS price_history (market_key TEXT NOT NULL, date TEXT NOT NULL, toman INTEGER NOT NULL,
   PRIMARY KEY (market_key, date));
+CREATE TABLE IF NOT EXISTS savings_withdrawals (id INTEGER PRIMARY KEY AUTOINCREMENT,
+  asset_id INTEGER REFERENCES assets(id) ON DELETE SET NULL, date TEXT NOT NULL, amount INTEGER NOT NULL,
+  account_id INTEGER REFERENCES accounts(id) ON DELETE SET NULL, note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_tx_date ON transactions(date);
 CREATE INDEX IF NOT EXISTS idx_tx_kind ON transactions(kind, date);
 CREATE INDEX IF NOT EXISTS idx_inst_due ON installments(due_date);
 CREATE INDEX IF NOT EXISTS idx_inst_loan ON installments(loan_id, seq);
 CREATE INDEX IF NOT EXISTS idx_debt_dir ON debts(direction, archived);
-CREATE INDEX IF NOT EXISTS idx_hist_asset ON asset_history(asset_id, date);`;
+CREATE INDEX IF NOT EXISTS idx_hist_asset ON asset_history(asset_id, date);
+CREATE INDEX IF NOT EXISTS idx_sw_date ON savings_withdrawals(date);`;
 
 const DEFAULT_CATEGORIES = [
   ['خوراک و خواربار', 'Food & Groceries', 'expense', '#E8A87C'], ['حمل و نقل', 'Transport', 'expense', '#7FB3D5'],
@@ -254,9 +258,10 @@ export const deleteTransaction = (id) => run('DELETE FROM transactions WHERE id 
 
 export function totals(start, end) {
   const income = scalar("SELECT SUM(amount) FROM transactions WHERE kind='income' AND date BETWEEN ? AND ?", [start, end]);
+  const savingsWithdrawal = scalar('SELECT SUM(amount) FROM savings_withdrawals WHERE date BETWEEN ? AND ?', [start, end]);
   const expense = scalar("SELECT SUM(amount) FROM transactions WHERE kind='expense' AND date BETWEEN ? AND ?", [start, end]);
   const installments = scalar('SELECT SUM(paid) FROM installments WHERE paid > 0 AND paid_date BETWEEN ? AND ?', [start, end]);
-  return { income, expense, installments, net: income - expense - installments };
+  return { income, savingsWithdrawal, expense, installments, net: income + savingsWithdrawal - expense - installments };
 }
 
 /** Totals for a report: installments paid in the period plus whatever is still unpaid of the ones due in it,
@@ -265,7 +270,7 @@ export function reportTotals(start, end) {
   const t = totals(start, end);
   const due = scalar('SELECT SUM(amount - paid) FROM installments WHERE paid < amount AND due_date BETWEEN ? AND ?', [start, end]);
   const installments = t.installments + due;
-  return { ...t, paid: t.installments, due, installments, net: t.income - t.expense - installments };
+  return { ...t, paid: t.installments, due, installments, net: t.income + t.savingsWithdrawal - t.expense - installments };
 }
 
 /** How many transactions each category has, so forms can offer the most used first. */
@@ -419,20 +424,16 @@ export function deleteAsset(id) {
     db.run('DELETE FROM assets WHERE id = ?', [id]);
   });
 }
-function assetConversionCategoryId() {
-  const existing = one(
-    "SELECT id FROM categories WHERE kind = 'income' AND (name_fa = ? OR name_en = ?) ORDER BY archived, id LIMIT 1",
-    ['تبدیل دارایی', 'Asset conversion']
-  );
-  if (existing) return existing.id;
-  const sort = scalar('SELECT COALESCE(MAX(sort), 0) + 1 FROM categories');
-  db.run('INSERT INTO categories(name_fa, name_en, kind, color, sort) VALUES(?,?,?,?,?)',
-    ['تبدیل دارایی', 'Asset conversion', 'income', '#4FCBA4', sort]);
-  return scalar('SELECT last_insert_rowid()');
-}
+export const savingsWithdrawals = (start, end) => q(
+  `SELECT s.*, a.name_fa AS afa, a.name_en AS aen, ast.name AS asset_name
+   FROM savings_withdrawals s LEFT JOIN accounts a ON a.id = s.account_id LEFT JOIN assets ast ON ast.id = s.asset_id
+   WHERE s.date BETWEEN ? AND ? ORDER BY s.date DESC, s.id DESC`, [start, end]);
+export const deleteSavingsWithdrawal = (id) => run('DELETE FROM savings_withdrawals WHERE id = ?', [id]);
+
 /**
  * Convert part or all of an asset into Toman in a bank account: reduces the asset
- * (logging asset_history) and records a matching income transaction so the account balance rises.
+ * (logging asset_history) and records a savings withdrawal so the account balance rises
+ * without counting toward income.
  * For market holdings `delta` is the quantity sold; for manual assets it is the Toman amount.
  */
 export function convertAssetToAccount(id, delta, tomanAmount, date, accountId, assetNote = '', txNote = '') {
@@ -452,10 +453,9 @@ export function convertAssetToAccount(id, delta, tomanAmount, date, accountId, a
       db.run('UPDATE assets SET amount = ?, updated_at = ? WHERE id = ?', [nextAmount, date, id]);
       db.run('INSERT INTO asset_history(asset_id, date, old_amount, new_amount, note) VALUES(?,?,?,?,?)', [id, date, a.amount, nextAmount, assetNote]);
     }
-    const catId = assetConversionCategoryId();
     db.run(
-      'INSERT INTO transactions(kind, date, amount, category_id, account_id, note, created_at) VALUES(?,?,?,?,?,?,?)',
-      ['income', date, toman, catId, accountId ?? null, txNote, J.todayIso()]
+      'INSERT INTO savings_withdrawals(asset_id, date, amount, account_id, note, created_at) VALUES(?,?,?,?,?,?)',
+      [id, date, toman, accountId ?? null, txNote, J.todayIso()]
     );
     return scalar('SELECT last_insert_rowid()');
   });
