@@ -1,10 +1,10 @@
 // Asset form (live market holding or manual amount) and the buy / sell or deposit / withdraw dialog.
 import * as D from '../db.js';
 import * as J from '../jalali.js';
-import { amount, date, esc, fromDisplay, isFa, toDisplay, toLatin, tr, unitLabel } from '../core.js';
+import { amount, date, esc, fromDisplay, group, isFa, t, toDisplay, toLatin, tr, unitLabel } from '../core.js';
 import { forAsset, ic } from '../icons.js';
 import { CATALOG, GROUPS, item } from '../market.js';
-import { dateField, field, pick, qty, seg } from '../ui/kit.js';
+import { accName, dateField, field, pick, qty, seg, toggle } from '../ui/kit.js';
 import { closeAll, confirmDialog, dialogBox, push, renderLayers, sheetHead } from '../ui/layers.js';
 import { render, toast } from '../ui/shell.js';
 import { ASSET_KINDS } from '../ui/state.js';
@@ -108,19 +108,177 @@ function valueLine(L) {
   return `<span class="muted" style="font-size:12px">${tr('current_value')}</span><span class="b">${p ? amount(v, { withUnit: true }) : '—'}</span>`;
 }
 
+const defaultBankAccountId = (accounts) => (accounts.find((a) => a.kind === 'card') || accounts[0])?.id ?? null;
+const marketUnitPrice = (asset, m) => (m ? (D.prices()[m.key]?.toman || (asset.quantity ? asset.amount / asset.quantity : 0)) : 0);
+
+function convertState(asset, m, qtyStr, tomanStr) {
+  if (m) {
+    const q = decimal(qtyStr);
+    const toman = fromDisplay(Number(tomanStr) || 0);
+    const exceeds = q > asset.quantity + 1e-9;
+    return { delta: q, toman, exceeds, valid: q > 0 && !exceeds && toman > 0 };
+  }
+  const toman = fromDisplay(Number(tomanStr) || 0);
+  const exceeds = toman > asset.amount;
+  return { delta: toman, toman, exceeds, valid: toman > 0 && !exceeds };
+}
+
+function convertPreviewHtml(st) {
+  if (st.exceeds) return `<div class="neg" style="font-size:12px">${tr('convert_exceeds')}</div>`;
+  if (st.valid) return `<div class="pos sb" style="font-size:12px">${t('convert_preview', amount(st.toman, { withUnit: true }))}</div>`;
+  return '';
+}
+
+function accountPickerHtml(accounts, selectedId) {
+  if (!accounts.length) return '';
+  return `<div class="row" style="align-items:flex-start"><span class="muted" style="font-size:12px;padding-top:8px">${tr('target_account')}</span>
+    <div class="wrap grow">${accounts.map((a) => pick(accName(a), a.id === selectedId, '.pickAcc', `data-id="${a.id}"`)).join('')}</div></div>`;
+}
+
+function conversionNotes(asset, m, delta, userNote) {
+  const clean = userNote.trim();
+  const qtyPart = m ? `−${qty(delta)} ${itemUnit(m)}` : '';
+  const assetNote = clean
+    ? (qtyPart ? `${qtyPart} · ${clean}` : clean)
+    : (qtyPart ? `${qtyPart} · ${tr('converted_to_bank_short')}` : tr('converted_to_bank_short'));
+  const baseLabel = m
+    ? (m.group === 'gold' ? `${qty(delta)} ${itemUnit(m)} ${itemName(m)}` : `${qty(delta)} ${itemName(m)}`)
+    : asset.name;
+  const txNote = clean ? `${baseLabel} · ${clean}` : baseLabel;
+  return { assetNote, txNote };
+}
+
+function topLayerRoot() {
+  const all = document.querySelectorAll('.layer');
+  return all[all.length - 1] || document;
+}
+
+/** Convert part or all of an asset into Toman and add the proceeds to the bank account balance. */
+export function openConvert(asset) {
+  if (!asset) return;
+  const m = asset.market_key ? item(asset.market_key) : null;
+  if (!(m ? asset.quantity > 0 : asset.amount > 0)) return;
+  const price = marketUnitPrice(asset, m);
+  const accounts = D.accounts();
+  push({
+    qty: '', toman: '', tomanEdited: false, date: J.todayIso(), acc: defaultBankAccountId(accounts), note: '',
+    render(L) {
+      const title = `${tr('convert_to_bank')} · ${esc(m ? itemName(m) : asset.name)}`;
+      const avail = m
+        ? `${qty(asset.quantity)} ${itemUnit(m)}${asset.amount > 0 ? ` · ${amount(asset.amount, { withUnit: true })}` : ''}`
+        : amount(asset.amount, { withUnit: true });
+      const st = convertState(asset, m, L.qty, L.toman);
+      return `${sheetHead(title)}
+        <div class="field" style="justify-content:space-between">
+          <span class="muted" style="font-size:12px">${tr('balance')}: <b style="color:var(--text)">${avail}</b></span>
+          <button class="mini" data-a=".fillAll" style="padding:4px 10px">${tr('convert_all')}</button>
+        </div>
+        ${m ? field(tr('quantity'), 'qty', L.qty, { placeholder: `${itemUnit(m)} (${qty(asset.quantity)})`, decimal: true }) : ''}
+        ${field(tr('deposit_amount'), 'toman', L.toman, { amountField: true, placeholder: unitLabel() })}
+        ${dateField(tr('date'), 'date', L.date)}
+        ${accountPickerHtml(accounts, L.acc)}
+        ${field(tr('note'), 'note', L.note, { placeholder: tr('optional') })}
+        <div id="conv-preview">${convertPreviewHtml(st)}</div>
+        <button class="btn" id="conv-save" data-a=".save" ${st.valid ? '' : 'disabled'}>${tr('save')}</button>`;
+    },
+    onInput(bindKey) {
+      const root = topLayerRoot();
+      if (m && bindKey === 'qty' && !this.tomanEdited && price > 0) {
+        const q = decimal(this.qty);
+        const calc = q > 0 ? toDisplay(Math.round(q * price)) : 0;
+        this.toman = calc > 0 ? String(calc) : '';
+        const el = root.querySelector('[data-bind="toman"]');
+        if (el) el.value = calc > 0 ? group(calc) : '';
+      }
+      if (m && bindKey === 'toman') this.tomanEdited = Boolean(this.toman);
+      const st = convertState(asset, m, this.qty, this.toman);
+      const pv = root.querySelector('#conv-preview');
+      if (pv) pv.innerHTML = convertPreviewHtml(st);
+      const btn = root.querySelector('#conv-save');
+      if (btn) btn.disabled = !st.valid;
+    },
+    fillAll() {
+      if (m) {
+        this.qty = String(asset.quantity);
+        const calc = price > 0 ? toDisplay(Math.round(asset.quantity * price)) : 0;
+        this.toman = calc > 0 ? String(calc) : '';
+        this.tomanEdited = false;
+      } else {
+        this.toman = String(toDisplay(asset.amount));
+      }
+      renderLayers();
+    },
+    pickAcc(ds) { this.acc = Number(ds.id); renderLayers(); },
+    save() {
+      const st = convertState(asset, m, this.qty, this.toman);
+      if (!st.valid) return;
+      const { assetNote, txNote } = conversionNotes(asset, m, st.delta, this.note);
+      D.convertAssetToAccount(asset.id, st.delta, st.toman, this.date, this.acc, assetNote, txNote);
+      closeAll(); render(); toast(t('converted_toast', amount(st.toman, { withUnit: true })));
+    },
+  });
+}
+
 /** Buy / sell (quantity) for market holdings, deposit / withdraw (Toman) for manual assets. */
 export function openAdjust(asset, sign) {
+  if (!asset) return;
   const m = asset.market_key ? item(asset.market_key) : null;
+  const price = marketUnitPrice(asset, m);
+  const accounts = sign < 0 ? D.accounts() : [];
   push({
-    dialog: true, amt: '', note: '',
+    dialog: true, amt: '', toman: '', tomanEdited: false, toBank: false, acc: defaultBankAccountId(accounts), note: '',
     render(L) {
       const title = m ? `${tr(sign > 0 ? 'buy' : 'sell')} · ${esc(itemName(m))}` : `${tr(sign > 0 ? 'deposit' : 'withdraw')} · ${esc(asset.name)}`;
       const input = m ? field(tr('quantity'), 'amt', L.amt, { placeholder: `${itemUnit(m)} (${qty(asset.quantity)})`, decimal: true })
         : field(tr('amount'), 'amt', L.amt, { amountField: true, placeholder: unitLabel() });
-      return dialogBox(title, input + field(tr('note'), 'note', L.note, { placeholder: tr('optional') }),
+      let bankSection = '';
+      if (sign < 0) {
+        const st = L.toBank ? convertState(asset, m, L.amt, m ? L.toman : L.amt) : null;
+        bankSection = `<div class="row" style="padding:2px 0"><span class="grow" style="font-size:13px">${tr('add_to_bank_balance')}</span>${toggle(L.toBank, '.toggleBank')}</div>`
+          + (L.toBank
+            ? `${m ? field(tr('deposit_amount'), 'toman', L.toman, { amountField: true, placeholder: unitLabel() }) : ''}
+               ${accountPickerHtml(accounts, L.acc)}
+               <div id="adj-preview">${convertPreviewHtml(st)}</div>`
+            : '');
+      }
+      return dialogBox(title, input + bankSection + field(tr('note'), 'note', L.note, { placeholder: tr('optional') }),
         [{ label: tr('cancel'), a: 'close' }, { label: tr('save'), a: '.ok', cls: 'ok' }]);
     },
+    onInput(bindKey) {
+      if (sign >= 0 || !this.toBank) return;
+      const root = topLayerRoot();
+      if (m && bindKey === 'amt' && !this.tomanEdited && price > 0) {
+        const q = decimal(this.amt);
+        const calc = q > 0 ? toDisplay(Math.round(q * price)) : 0;
+        this.toman = calc > 0 ? String(calc) : '';
+        const el = root.querySelector('[data-bind="toman"]');
+        if (el) el.value = calc > 0 ? group(calc) : '';
+      }
+      if (m && bindKey === 'toman') this.tomanEdited = Boolean(this.toman);
+      const st = convertState(asset, m, this.amt, m ? this.toman : this.amt);
+      const pv = root.querySelector('#adj-preview');
+      if (pv) pv.innerHTML = convertPreviewHtml(st);
+    },
+    toggleBank() {
+      this.toBank = !this.toBank;
+      if (this.toBank && m && !this.tomanEdited && price > 0) {
+        const q = decimal(this.amt);
+        const calc = q > 0 ? toDisplay(Math.round(q * price)) : 0;
+        this.toman = calc > 0 ? String(calc) : '';
+      }
+      renderLayers();
+    },
+    pickAcc(ds) { this.acc = Number(ds.id); renderLayers(); },
     ok() {
+      if (sign < 0 && this.toBank) {
+        const st = convertState(asset, m, this.amt, m ? this.toman : this.amt);
+        if (st.exceeds) { toast(tr('convert_exceeds')); return; }
+        if (!st.valid) return;
+        const { assetNote, txNote } = conversionNotes(asset, m, st.delta, this.note);
+        D.convertAssetToAccount(asset.id, st.delta, st.toman, J.todayIso(), this.acc, assetNote, txNote);
+        closeAll(); render(); toast(t('converted_toast', amount(st.toman, { withUnit: true })));
+        return;
+      }
       const v = m ? decimal(this.amt) : fromDisplay(Number(this.amt) || 0);
       if (v > 0) {
         D.adjustAsset(asset.id, v * sign, J.todayIso(), this.note.trim() || (m ? `${sign > 0 ? '+' : '−'}${qty(v)} ${itemUnit(m)}` : ''));

@@ -1479,5 +1479,45 @@ export const TEXT = {
  "reset_month": [
   "ماه جاری",
   "This month"
+ ],
+ "convert_to_bank": [
+  "تبدیل به تومان",
+  "Convert to Toman"
+ ],
+ "convert_btn": [
+  "تبدیل به تومان",
+  "To bank"
+ ],
+ "convert_all": [
+  "کل دارایی",
+  "All"
+ ],
+ "deposit_amount": [
+  "مبلغ واریزی",
+  "Deposit amount"
+ ],
+ "target_account": [
+  "حساب مقصد",
+  "To account"
+ ],
+ "add_to_bank_balance": [
+  "واریز به حساب بانکی",
+  "Add to bank balance"
+ ],
+ "convert_preview": [
+  "%s به مانده حساب اضافه می‌شود",
+  "%s will be added to your balance"
+ ],
+ "convert_exceeds": [
+  "مقدار بیشتر از موجودی این دارایی است",
+  "Amount exceeds this asset's balance"
+ ],
+ "converted_to_bank_short": [
+  "تبدیل به حساب بانکی",
+  "Converted to bank"
+ ],
+ "converted_toast": [
+  "%s به مانده حساب اضافه شد",
+  "%s added to account balance"
  ]
 };

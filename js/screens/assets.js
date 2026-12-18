@@ -64,9 +64,10 @@ function holdingCard(a, live, total) {
       <div class="col" style="align-items:flex-end;gap:4px"><span class="b" style="font-size:14px">${amount(a.amount)}</span>
         <span class="share"><i style="background:${color}"></i>${percent(share.toFixed(1))}</span></div>
     </div>
-    <div class="row" style="margin-top:10px;gap:8px">
+    <div class="row" style="margin-top:10px;gap:6px">
       <button class="mini grow" data-a="assetAdjust" data-id="${a.id}" data-s="1">${ic('plus', 13)} ${tr(meta ? 'buy' : 'deposit')}</button>
       <button class="mini grow" data-a="assetAdjust" data-id="${a.id}" data-s="-1">${ic('minus', 13)} ${tr(meta ? 'sell' : 'withdraw')}</button>
+      <button class="mini grow" data-a="assetConvert" data-id="${a.id}" ${(meta ? a.quantity > 0 : a.amount > 0) ? '' : 'disabled style="opacity:.45;pointer-events:none"'}>${ic('swap', 13)} ${tr('convert_btn')}</button>
     </div>
   </div>`;
 }

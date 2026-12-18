@@ -419,6 +419,47 @@ export function deleteAsset(id) {
     db.run('DELETE FROM assets WHERE id = ?', [id]);
   });
 }
+function assetConversionCategoryId() {
+  const existing = one(
+    "SELECT id FROM categories WHERE kind = 'income' AND (name_fa = ? OR name_en = ?) ORDER BY archived, id LIMIT 1",
+    ['تبدیل دارایی', 'Asset conversion']
+  );
+  if (existing) return existing.id;
+  const sort = scalar('SELECT COALESCE(MAX(sort), 0) + 1 FROM categories');
+  db.run('INSERT INTO categories(name_fa, name_en, kind, color, sort) VALUES(?,?,?,?,?)',
+    ['تبدیل دارایی', 'Asset conversion', 'income', '#4FCBA4', sort]);
+  return scalar('SELECT last_insert_rowid()');
+}
+/**
+ * Convert part or all of an asset into Toman in a bank account: reduces the asset
+ * (logging asset_history) and records a matching income transaction so the account balance rises.
+ * For market holdings `delta` is the quantity sold; for manual assets it is the Toman amount.
+ */
+export function convertAssetToAccount(id, delta, tomanAmount, date, accountId, assetNote = '', txNote = '') {
+  return tx(() => {
+    const a = asset(id);
+    const toman = Math.round(tomanAmount);
+    if (!a || delta <= 0 || toman <= 0) return null;
+    if (a.market_key) {
+      const rem = a.quantity - delta;
+      const qty = rem <= 1e-9 ? 0 : Math.round(rem * 1e8) / 1e8;
+      const price = scalar('SELECT toman FROM prices WHERE market_key = ?', [a.market_key]) || (a.quantity ? a.amount / a.quantity : 0);
+      const nextAmount = Math.round(qty * price);
+      db.run('UPDATE assets SET quantity = ?, amount = ?, updated_at = ? WHERE id = ?', [qty, nextAmount, date, id]);
+      db.run('INSERT INTO asset_history(asset_id, date, old_amount, new_amount, note) VALUES(?,?,?,?,?)', [id, date, a.amount, nextAmount, assetNote]);
+    } else {
+      const nextAmount = Math.max(0, a.amount - delta);
+      db.run('UPDATE assets SET amount = ?, updated_at = ? WHERE id = ?', [nextAmount, date, id]);
+      db.run('INSERT INTO asset_history(asset_id, date, old_amount, new_amount, note) VALUES(?,?,?,?,?)', [id, date, a.amount, nextAmount, assetNote]);
+    }
+    const catId = assetConversionCategoryId();
+    db.run(
+      'INSERT INTO transactions(kind, date, amount, category_id, account_id, note, created_at) VALUES(?,?,?,?,?,?,?)',
+      ['income', date, toman, catId, accountId ?? null, txNote, J.todayIso()]
+    );
+    return scalar('SELECT last_insert_rowid()');
+  });
+}
 export const assetHistory = (id) => q('SELECT * FROM asset_history WHERE asset_id = ? ORDER BY date DESC, id DESC LIMIT 30', [id]);
 export const assetHistoryAll = () => q('SELECT * FROM asset_history ORDER BY date, id');
 

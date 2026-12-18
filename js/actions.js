@@ -8,7 +8,7 @@ import { pinKey, pinSetup } from './features/lock.js';
 import { refreshAll } from './market.js';
 import { openAdd } from './sheets/add.js';
 import { openBucketCapDialog, openStyleSheet } from './screens/architectures.js';
-import { openAdjust, openAsset } from './sheets/asset.js';
+import { openAdjust, openAsset, openConvert } from './sheets/asset.js';
 import { openDebt, openSettle } from './sheets/debt.js';
 import { openLoan } from './sheets/loan.js';
 import { openPay } from './sheets/pay.js';
@@ -65,6 +65,7 @@ export const A = {
   },
   assetEdit: (ds) => openAsset(D.assets().find((a) => a.id === Number(ds.id))),
   assetAdjust: (ds) => openAdjust(D.assets().find((a) => a.id === Number(ds.id)), Number(ds.s)),
+  assetConvert: (ds) => openConvert(D.assets().find((a) => a.id === Number(ds.id))),
   debtTab: (ds) => { S.debts.tab = Number(ds.i); render(); },
   debtNew: () => openDebt(),
   debtEdit: (ds) => openDebt([...D.debts('receivable'), ...D.debts('payable')].find((d) => d.id === Number(ds.id))),
