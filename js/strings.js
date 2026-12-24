@@ -1527,5 +1527,125 @@ export const TEXT = {
  "delete_sw_q": [
   "این برداشت از پس‌انداز حذف شود؟",
   "Delete this savings withdrawal?"
+ ],
+ "sms_capture": [
+  "پیامک برداشت بانکی",
+  "Bank SMS capture"
+ ],
+ "sms_capture_sub": [
+  "ثبت ناقص برداشت‌ها از پیامک و انتخاب دسته هنگام باز کردن برنامه",
+  "Record bank withdrawals as drafts and pick categories on open"
+ ],
+ "sms_on": [
+  "فعال",
+  "On"
+ ],
+ "sms_off": [
+  "خاموش",
+  "Off"
+ ],
+ "sms_enable_title": [
+  "خواندن پیامک‌های برداشت بانک",
+  "Read bank withdrawal SMS"
+ ],
+ "sms_enable_sub": [
+  "پیامک‌های برداشت به‌صورت تراکنش ناقص (بدون دسته) ثبت می‌شوند تا بعداً دسته‌بندی آن‌ها را انتخاب کنید.",
+  "Bank withdrawals are saved without a category so you can classify them when opening the app."
+ ],
+ "sms_disabled_hint": [
+  "برای ثبت خودکار یا چسباندن پیامک‌های برداشت بانکی، کلید بالا را فعال کنید.",
+  "Turn the switch on above to capture bank withdrawal SMS messages."
+ ],
+ "sms_unit_title": [
+  "واحد پیش‌فرض مبلغ در پیامک بانک",
+  "Default currency unit in bank SMS"
+ ],
+ "sms_ios_title": [
+  "اتصال به پیامک آیفون (Shortcuts)",
+  "iPhone SMS automation (Shortcuts)"
+ ],
+ "sms_ios_steps": [
+  "مرورگر سافاری اجازه‌ی خواندن مستقیم پیامک را نمی‌دهد؛ برای ثبت خودکار در آیفون: ۱) در اپ Shortcuts ← Automation ← + ← Message، شرط «برداشت» و Run Immediately را بزنید. ۲) اکشن URL Encode روی Shortcut Input و سپس Open URLs را با لینک زیر اضافه کنید.",
+  "Safari cannot read SMS directly. For automatic capture on iPhone: 1) In Shortcuts → Automation → + → Message, match withdrawal text with Run Immediately. 2) Add URL Encode on Shortcut Input, then Open URLs with the link below."
+ ],
+ "sms_copy_url": [
+  "کپی لینک اتوماسیون",
+  "Copy automation URL"
+ ],
+ "sms_url_copied": [
+  "لینک کپی شد",
+  "Link copied"
+ ],
+ "sms_paste_title": [
+  "ثبت فوری از متن پیامک",
+  "Import from SMS text"
+ ],
+ "sms_from_clip": [
+  "از کلیپ‌بورد",
+  "From clipboard"
+ ],
+ "sms_paste_hint": [
+  "متن پیامک برداشت بانکی را اینجا بچسبانید…",
+  "Paste bank withdrawal SMS text here…"
+ ],
+ "sms_parse_btn": [
+  "ثبت تراکنش ناقص",
+  "Save as incomplete transaction"
+ ],
+ "sms_clip_empty": [
+  "کلیپ‌بورد خالی است",
+  "Clipboard is empty"
+ ],
+ "sms_clip_denied": [
+  "دسترسی به کلیپ‌بورد داده نشد؛ متن را دستی بچسبانید",
+  "Clipboard access denied — paste the text manually"
+ ],
+ "sms_added_toast": [
+  "%s تراکنش پیامکی ناقص ثبت شد · دسته را انتخاب کنید",
+  "%s incomplete SMS transaction saved — pick a category"
+ ],
+ "sms_duplicate_toast": [
+  "این پیامک قبلاً ثبت شده است",
+  "This SMS was already imported"
+ ],
+ "sms_unrecognized_toast": [
+  "پیامک برداشت بانکی معتبری شناسایی نشد",
+  "No valid bank withdrawal SMS detected"
+ ],
+ "sms_disabled_toast": [
+  "ابتدا «پیامک برداشت بانکی» را در بخش بیشتر فعال کنید",
+  "Enable Bank SMS capture in More first"
+ ],
+ "sms_pending_banner": [
+  "%s تراکنش پیامکی در انتظار انتخاب دسته",
+  "%s SMS transaction(s) waiting for category"
+ ],
+ "sms_pending_btn": [
+  "تکمیل %s تراکنش ناقص",
+  "Complete %s incomplete transaction(s)"
+ ],
+ "sms_complete_btn": [
+  "انتخاب دسته",
+  "Categorize"
+ ],
+ "sms_none_pending": [
+  "تراکنش ناقصی باقی نمانده است",
+  "No incomplete transactions left"
+ ],
+ "complete_sms_tx": [
+  "تکمیل تراکنش پیامکی",
+  "Complete SMS transaction"
+ ],
+ "pick_category_hint": [
+  "تراکنش ناقص از پیامک بانک · دسته‌بندی را انتخاب کنید",
+  "Incomplete bank SMS transaction · pick a category"
+ ],
+ "sms_incomplete": [
+  "ناقص · انتخاب دسته",
+  "Incomplete · pick category"
+ ],
+ "sms_bank_default": [
+  "برداشت بانکی",
+  "Bank withdrawal"
  ]
 };

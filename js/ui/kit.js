@@ -21,6 +21,11 @@ export const pick = (label, on, a, attrs = '', icon = '') =>
   `<button class="pick ${on ? 'on' : ''}" data-a="${a}" ${attrs}>${icon ? ic(icon, 14) : ''}${esc(label)}</button>`;
 export const toggle = (on, a) => `<button class="toggle ${on ? 'on' : ''}" data-a="${a}" aria-pressed="${on}"></button>`;
 export const hint = (text) => `<div class="hint">${text}</div>`;
+export function pendingSmsBanner(count) {
+  if (!count) return '';
+  return `<div class="card click row rise" data-a="completeSms" style="padding:12px 14px">${chip('phone', 'var(--gold-bg)', 'var(--gold)', 32, 15)}
+    <div class="grow" style="font-size:12.5px;font-weight:500">${f(tr('sms_pending_banner'), num(count))}</div><span class="mini">${tr('sms_complete_btn')}</span></div>`;
+}
 export const catName = (c) => (isFa() || !c.name_en ? c.name_fa : c.name_en) || tr('uncategorized');
 export const txCat = (x) => (isFa() || !x.cen ? x.cfa : x.cen) || '';
 export const txAcc = (x) => (isFa() || !x.aen ? x.afa : x.aen) || '';

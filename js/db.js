@@ -161,13 +161,17 @@ CREATE TABLE IF NOT EXISTS price_history (market_key TEXT NOT NULL, date TEXT NO
 CREATE TABLE IF NOT EXISTS savings_withdrawals (id INTEGER PRIMARY KEY AUTOINCREMENT,
   asset_id INTEGER REFERENCES assets(id) ON DELETE SET NULL, date TEXT NOT NULL, amount INTEGER NOT NULL,
   account_id INTEGER REFERENCES accounts(id) ON DELETE SET NULL, note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sms_imports (id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tx_id INTEGER NOT NULL REFERENCES transactions(id) ON DELETE CASCADE,
+  hash TEXT NOT NULL UNIQUE, raw_text TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_tx_date ON transactions(date);
 CREATE INDEX IF NOT EXISTS idx_tx_kind ON transactions(kind, date);
 CREATE INDEX IF NOT EXISTS idx_inst_due ON installments(due_date);
 CREATE INDEX IF NOT EXISTS idx_inst_loan ON installments(loan_id, seq);
 CREATE INDEX IF NOT EXISTS idx_debt_dir ON debts(direction, archived);
 CREATE INDEX IF NOT EXISTS idx_hist_asset ON asset_history(asset_id, date);
-CREATE INDEX IF NOT EXISTS idx_sw_date ON savings_withdrawals(date);`;
+CREATE INDEX IF NOT EXISTS idx_sw_date ON savings_withdrawals(date);
+CREATE INDEX IF NOT EXISTS idx_sms_tx ON sms_imports(tx_id);`;
 
 const DEFAULT_CATEGORIES = [
   ['خوراک و خواربار', 'Food & Groceries', 'expense', '#E8A87C'], ['حمل و نقل', 'Transport', 'expense', '#7FB3D5'],
@@ -181,7 +185,7 @@ const DEFAULT_CATEGORIES = [
 ];
 const DEFAULT_SETTINGS = {
   lang: 'fa', unit: 'toman', fa_digits: '1', reminder_days: '3', reminder_on_start: '1',
-  theme: 'light', animations: '1', schema_version: '3',
+  theme: 'light', animations: '1', schema_version: '3', sms_enabled: '0', sms_unit: 'rial',
 };
 export const PALETTE = ['#E8A87C', '#7FB3D5', '#A9CCE3', '#F5CBA7', '#F1948A', '#D7BDE2', '#A3E4D7', '#F9E79F'];
 
@@ -255,6 +259,34 @@ export const updateTransaction = (id, kind, date, amount, categoryId, accountId,
   'UPDATE transactions SET kind=?, date=?, amount=?, category_id=?, account_id=?, note=? WHERE id=?',
   [kind, date, amount, categoryId, accountId, note, id]);
 export const deleteTransaction = (id) => run('DELETE FROM transactions WHERE id = ?', [id]);
+
+// ------------------------------------------------------------------ bank SMS drafts
+/** Insert a bank withdrawal parsed from SMS as an incomplete (uncategorized) expense transaction. */
+export function addIncompleteSmsTransaction(date, amount, accountId, note, hash, rawText = '') {
+  return tx(() => {
+    if (hash && one('SELECT id FROM sms_imports WHERE hash = ?', [hash])) return null;
+    db.run(
+      'INSERT INTO transactions(kind, date, amount, category_id, account_id, note, created_at) VALUES(?,?,?,?,?,?,?)',
+      ['expense', date, Math.round(amount), null, accountId ?? null, note, J.todayIso()]
+    );
+    const txId = scalar('SELECT last_insert_rowid()');
+    db.run(
+      'INSERT INTO sms_imports(tx_id, hash, raw_text, created_at) VALUES(?,?,?,?)',
+      [txId, hash, rawText, J.todayIso()]
+    );
+    return txId;
+  });
+}
+export const pendingSmsTransactions = () => q(
+  `SELECT t.*, a.name_fa AS afa, a.name_en AS aen, s.raw_text
+   FROM sms_imports s JOIN transactions t ON t.id = s.tx_id
+   LEFT JOIN accounts a ON a.id = t.account_id
+   WHERE t.category_id IS NULL
+   ORDER BY t.date DESC, t.id DESC`);
+export const pendingSmsCount = () => scalar(
+  'SELECT COUNT(*) FROM sms_imports s JOIN transactions t ON t.id = s.tx_id WHERE t.category_id IS NULL');
+export const isPendingSmsTx = (txId) => scalar(
+  'SELECT COUNT(*) FROM sms_imports s JOIN transactions t ON t.id = s.tx_id WHERE t.id = ? AND t.category_id IS NULL', [txId]) > 0;
 
 export function totals(start, end) {
   const income = scalar("SELECT SUM(amount) FROM transactions WHERE kind='income' AND date BETWEEN ? AND ?", [start, end]);

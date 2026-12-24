@@ -4,7 +4,7 @@ import * as J from '../jalali.js';
 import { amount, compact, dayMonth, esc, month, num, t, toLatin, tr, weekday } from '../core.js';
 import { forCategory, ic } from '../icons.js';
 import { FLOW, alpha } from '../theme.js';
-import { chip, hint, kindColors, ring, rtl, seg, topbar, txAcc, txCat } from '../ui/kit.js';
+import { chip, hint, kindColors, pendingSmsBanner, ring, rtl, seg, topbar, txAcc, txCat } from '../ui/kit.js';
 import { S } from '../ui/state.js';
 
 export const transactionsScreen = () => {
@@ -32,6 +32,8 @@ export const transactionsScreen = () => {
     if (!groups.length || groups[groups.length - 1].date !== e.date) groups.push({ date: e.date, items: [] });
     groups[groups.length - 1].items.push(e);
   }
+  const pendingList = D.pendingSmsTransactions();
+  const pendingIds = new Set(pendingList.map((p) => p.id));
   const sum = st.filter === 2 ? `<span class="pos sb">${tr('sum_income')} ${compact(tot.income)}</span>`
     : st.filter === 1 ? `<span class="neg sb">${tr('sum_expense')} ${compact(tot.expense)}</span>`
       : `<span class="t2 sb">${tr('sum_out')} ${compact(tot.expense + tot.installments)}</span>`;
@@ -43,24 +45,26 @@ export const transactionsScreen = () => {
   <div class="row" style="gap:8px">${ring(rtl() ? 'chev_right' : 'chev_left', 'txMonth', 'data-n="-1"', 'sm')}
     <span class="b" style="font-size:13.5px">${month(st.ym[0], st.ym[1])}</span>${ring(rtl() ? 'chev_left' : 'chev_right', 'txMonth', 'data-n="1"', 'sm')}
     <span class="grow"></span><span style="font-size:12px">${sum}</span></div>
+  ${pendingSmsBanner(pendingList.length)}
   ${groups.length ? '' : hint(tr('no_tx'))}
   ${groups.map((g) => {
     const label = (g.date === today ? tr('today') : g.date === J.shiftIso(today, -1) ? tr('yesterday') : weekday(g.date)) + ' · ' + dayMonth(g.date);
     return `<div class="day">${label}</div><div class="card" style="padding:4px 6px">${g.items.map((e, i) =>
-      (i ? '<div class="divider" style="margin:0 10px"></div>' : '') + (e.tx ? txRow(e.tx) : e.sw ? swRow(e.sw) : instPaidRow(e.inst))).join('')}</div>`;
+      (i ? '<div class="divider" style="margin:0 10px"></div>' : '') + (e.tx ? txRow(e.tx, pendingIds.has(e.tx.id)) : e.sw ? swRow(e.sw) : instPaidRow(e.inst))).join('')}</div>`;
   }).join('')}
   ${groups.length ? `<div class="hint" style="padding:4px 0;font-size:11px">${tr('swipe_hint')}</div>` : ''}
 </div>`;
 };
 
-export function txRow(x) {
-  const [bg, ink] = kindColors(x.kind);
+export function txRow(x, pending = false) {
+  const [bg, ink] = pending ? ['var(--gold-bg)', 'var(--gold)'] : kindColors(x.kind);
   const sub = [txAcc(x), x.note].filter(Boolean).map(esc).join(' · ');
   const signed = x.kind === 'income' ? x.amount : -x.amount;
+  const title = pending ? tr('sms_incomplete') : (esc(txCat(x)) || tr('uncategorized'));
   return `<div class="swipe"><div class="under">${ic('trash', 20)}${ic('trash', 20)}</div>
     <div class="item click" data-a="editTx" data-id="${x.id}" data-swipe="${x.id}">
-      ${chip(forCategory(x.cfa || '', x.cen || '', x.kind), bg, ink, 36)}
-      <div class="grow"><div class="title ell">${esc(txCat(x)) || tr('uncategorized')}</div>${sub ? `<div class="sub ell">${sub}</div>` : ''}</div>
+      ${chip(pending ? 'phone' : forCategory(x.cfa || '', x.cen || '', x.kind), bg, ink, 36)}
+      <div class="grow"><div class="title ell" ${pending ? 'style="color:var(--gold)"' : ''}>${title}</div>${sub ? `<div class="sub ell">${sub}</div>` : ''}</div>
       <span class="b ${x.kind === 'income' ? 'pos' : 'neg'}" style="font-size:13.5px">${amount(signed, { signed: true })}</span></div></div>`;
 }
 

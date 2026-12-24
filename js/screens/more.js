@@ -1,7 +1,8 @@
 // More: loans / debts tiles and the menu of tools and settings.
 import * as D from '../db.js';
 import * as J from '../jalali.js';
-import { compact, isFa, prefs, tr, unitLabel } from '../core.js';
+import { compact, isFa, num, prefs, tr, unitLabel } from '../core.js';
+import { isSmsEnabled } from '../features/sms.js';
 import { chip, toggle, topbar } from '../ui/kit.js';
 import { S } from '../ui/state.js';
 import { archKey, themeKey } from '../theme.js';
@@ -15,6 +16,10 @@ export const moreScreen = () => {
   const menu = (icon, title, sub, a, attrs = '', trailing = '') => `<div class="menu ${a ? 'click' : ''}" ${a ? `data-a="${a}"` : ''} ${attrs}>
     ${chip(icon, 'var(--field)', 'var(--accent)', 36)}<div class="grow"><div class="title">${title}</div><div class="sub">${sub}</div></div>${trailing}</div>`;
   const standalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+  const smsPending = D.pendingSmsCount();
+  const smsBadge = smsPending > 0
+    ? `<span class="mini" style="border-color:var(--gold);color:var(--gold)">${num(smsPending)}</span>`
+    : `<span class="t2" style="font-size:11.5px">${tr(isSmsEnabled() ? 'sms_on' : 'sms_off')}</span>`;
   return `<div class="page">
   ${topbar(tr('nav_more'), false)}
   ${standalone ? '' : `<div class="card row" style="align-items:flex-start">${chip('share', 'var(--gold-bg)', 'var(--gold)', 34)}
@@ -24,6 +29,7 @@ export const moreScreen = () => {
     ${menu('bank', tr('nav_loans'), tr('loans_menu_sub'), 'go', 'data-s="loans"')}<div class="divider"></div>
     ${menu('chart', tr('reports'), tr('reports_sub'), 'go', 'data-s="reports"')}<div class="divider"></div>
     ${menu('calendar', tr('calendar'), tr('calendar_sub'), 'calendar')}<div class="divider"></div>
+    ${menu('phone', tr('sms_capture'), tr('sms_capture_sub'), 'openSms', '', smsBadge)}<div class="divider"></div>
     ${menu('list', tr('lists'), tr('lists_sub'), 'go', 'data-s="lists"')}
   </div>
   <div class="card tight">

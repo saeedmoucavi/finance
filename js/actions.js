@@ -5,6 +5,7 @@ import * as X from './export.js';
 import { group, isFa, prefs, toLatin, tr } from './core.js';
 import { backup, pickImport, shareFile } from './features/backup.js';
 import { pinKey, pinSetup } from './features/lock.js';
+import { openPendingSmsQueue, openSmsSheet } from './features/sms.js';
 import { refreshAll } from './market.js';
 import { openAdd } from './sheets/add.js';
 import { openBucketCapDialog, openStyleSheet } from './screens/architectures.js';
@@ -146,6 +147,8 @@ export const A = {
   pinKey,
   importDb: pickImport,
   backup,
+  openSms: () => openSmsSheet(),
+  completeSms: () => openPendingSmsQueue(),
 };
 
 document.addEventListener('click', (e) => {

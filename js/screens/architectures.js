@@ -6,7 +6,7 @@ import { amount, compact, date, dayMonth, esc, fromDisplay, isFa, month, num, pe
 import { forAsset, forCategory, ic } from '../icons.js';
 import { item as marketItem } from '../market.js';
 import { ARCHS, ASSET_COLORS, BAR_COLORS, FLOW, SKINS, alpha, archKey, loanColor, themeKey } from '../theme.js';
-import { catName, chip, field, hint, pill, ring, seg, txAcc, txCat } from '../ui/kit.js';
+import { catName, chip, field, hint, pendingSmsBanner, pill, ring, seg, txAcc, txCat } from '../ui/kit.js';
 import { closeAll, dialogBox, push, renderLayers, sheetHead } from '../ui/layers.js';
 import { loadPrefs, render, toast } from '../ui/shell.js';
 import { S } from '../ui/state.js';
@@ -48,7 +48,7 @@ function headerBar(title, sub, extra = '') {
   return `<div class="arch-bar rise">
     <div class="grow"><div class="arch-sub">${sub}</div><div class="arch-title ell">${title}</div></div>
     ${extra}${ring('layers', 'openStyleSheet')}${ring('bell', 'go', 'data-s="loans"')}
-  </div>`;
+  </div>${pendingSmsBanner(D.pendingSmsCount())}`;
 }
 
 export function renderArchHome(archId, ctx) {
@@ -180,6 +180,7 @@ function renderWalletStack(ctx) {
 
   return `<div class="page sub">
     ${topSeg}
+    ${pendingSmsBanner(D.pendingSmsCount())}
     ${stackHtml}
     ${orbs}
     <div class="card rise" style="padding:14px 16px">
@@ -493,6 +494,7 @@ function renderBentoLaunchpad(ctx) {
       <div class="grow"><div class="arch-title ell">${tr('app_title')}</div></div>
       ${ring('layers', 'openStyleSheet')}${ring('bell', 'go', 'data-s="loans"')}
     </div>
+    ${pendingSmsBanner(D.pendingSmsCount())}
     <div class="arch-bento-grid rise">
       <button class="card arch-bento-win arch-bento-date span2 click" data-bento="today" data-a="go" data-s="loanplan">
         <span data-bento-today="1" class="b" style="font-size:15px;letter-spacing:-.1px">${esc(liveDateText)}</span>

@@ -5,7 +5,7 @@ import * as J from '../jalali.js';
 import { amount, compact, esc, isFa, month, num, percent, t, tr, unitLabel } from '../core.js';
 import { forCategory, ic } from '../icons.js';
 import { BAR_COLORS, FLOW, alpha, loanColor, shade } from '../theme.js';
-import { catName, chip, donut, hint, legend, pill, ring } from '../ui/kit.js';
+import { catName, chip, donut, hint, legend, pendingSmsBanner, pill, ring } from '../ui/kit.js';
 import { S } from '../ui/state.js';
 import { renderArchHome } from './architectures.js';
 
@@ -79,6 +79,7 @@ export const homeScreen = () => {
     <div class="grow"><div class="top">${tr('home_top')}</div><div class="main">${tr('home_main')}</div></div>
     ${monthCtrl}${ring('layers', 'openStyleSheet')}${ring('bell', 'go', 'data-s="loans"')}
   </div>
+  ${pendingSmsBanner(D.pendingSmsCount())}
   ${needBackup ? `<div class="card click row rise" data-a="backup" style="padding:12px 14px">${chip('upload', 'var(--gold-bg)', 'var(--gold)', 32, 15)}
      <div class="grow" style="font-size:12.5px">${tr('backup_remind')}</div><span class="mini">${tr('backup_send')}</span></div>` : ''}
   ${heroHtml}
